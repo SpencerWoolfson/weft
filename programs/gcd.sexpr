@@ -1,0 +1,16 @@
+; C20: Euclidean GCD over many pairs; checksum = sum of gcd(i, j) for 1 ≤ i ≤ j ≤ n.
+; Question: how does branchy `%` / recursive Euclidean look (Operate vs Branch)?
+
+(def (gcd (a Nat) (b Nat)) Nat
+  (if (== b 0) a (gcd b (% a b))))
+
+(def (row (i Nat) (j Nat) (n Nat) (acc Nat)) Nat
+  (if (> j n) acc
+      (row i (+ j 1) n (+ acc (gcd i j)))))
+
+(def (sum-gcd (i Nat) (n Nat) (acc Nat)) Nat
+  (if (> i n) acc
+      (sum-gcd (+ i 1) n (row i i n acc))))
+
+; CI / default: n = 30 → checksum 1335 (mirrored in Rust).
+(def (main) Nat (sum-gcd 1 30 0))

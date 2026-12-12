@@ -1,0 +1,23 @@
+; A4: sort 16 Nats with deferred (sort v); checksum = sum of sorted (= 120).
+
+(def (sum16 (v (Vec 16 Nat))) Nat
+  (let ((x15 r14) v)
+    (let ((x14 r13) r14)
+      (let ((x13 r12) r13)
+        (let ((x12 r11) r12)
+          (let ((x11 r10) r11)
+            (let ((x10 r9) r10)
+              (let ((x9 r8) r9)
+                (let ((x8 r7) r8)
+                  (let ((x7 r6) r7)
+                    (let ((x6 r5) r6)
+                      (let ((x5 r4) r5)
+                        (let ((x4 r3) r4)
+                          (let ((x3 r2) r3)
+                            (let ((x2 r1) r2)
+                              (let ((x1 x0) r1)
+                                (+ (+ (+ (+ x0 x1) (+ x2 x3)) (+ (+ x4 x5) (+ x6 x7)))
+                                   (+ (+ (+ x8 x9) (+ x10 x11)) (+ (+ x12 x13) (+ x14 x15))))))))))))))))))))
+
+(def (main) Nat
+  (sum16 (sort (vec 7 3 15 1 9 0 12 4 14 6 2 11 8 5 13 10))))

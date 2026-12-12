@@ -1,0 +1,12 @@
+; A2: sequential sum 0..(n-1) = n(n-1)/2, reported mod 2^24 (HVM2 u24 width).
+; Tail loop on W32; mask at the end so the oracle matches HVM2 wrap.
+
+(def (go (i W32) (acc W32)) W32
+  (if (== i 0w)
+      acc
+      (go (-u i 1w) (+u acc (-u i 1w)))))
+
+(def (sum-seq (n W32)) W32 (& (go n 0w) 16777215w))
+
+; Default n = 1000000 → 4908768
+(def (main) W32 (sum-seq 1000000w))

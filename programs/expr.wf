@@ -1,0 +1,35 @@
+// A small expression evaluator: build a balanced tree of additions and multiplications over
+// digits, then evaluate it. Every result is reduced mod 1000, so a product stays below 10^6 and
+// never overflows (`*` is checked). The two subtrees of each node evaluate independently.
+
+enum Expr {
+    Num(Nat),
+    Add(Expr, Expr),
+    Mul(Expr, Expr),
+}
+
+// A tree of the given depth. The seed picks each node: a digit at a leaf, Add or Mul by parity
+// inside, and two new seeds for the children.
+fn build(depth: Nat, seed: Nat) -> Expr {
+    match depth {
+        0 => Num(seed % 10),
+        d => {
+            let d1 = depth - 1;
+            let l = build(d1, (seed * 31 + 7) % 1000);
+            let r = build(d1, (seed * 17 + 3) % 1000);
+            if seed % 2 == 0 { Add(l, r) } else { Mul(l, r) }
+        },
+    }
+}
+
+fn eval(e: Expr) -> Nat {
+    match e {
+        Num(n) => n,
+        Add(a, b) => (eval(a) + eval(b)) % 1000,
+        Mul(a, b) => eval(a) * eval(b) % 1000,
+    }
+}
+
+fn main() -> Nat {
+    eval(build(6, 1))
+}

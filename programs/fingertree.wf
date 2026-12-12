@@ -1,0 +1,450 @@
+// Finger trees with a cached size (node-redesign Q12; Hinze and Paterson 2006).
+//
+// The textbook type is nested, `FingerTree (Node a)`, and needs polymorphic recursion. Here every
+// level holds the same `Elem` type instead: a `Leaf` is one element, and `N2` and `N3` are the
+// 2- and 3-element nodes of the levels below, each with its size first. The depth invariant (leaves
+// only at the top level) is not checked by the types.
+//
+// The workload builds a sequence of n elements with cons and snoc, concatenates two of them, reads
+// elements by position through the cached sizes, and drains one end with uncons. `shared` uses one
+// version twice, which in a net is a `DUP` of the whole tree; `single` is the same work on one use.
+//
+// Reads hand the structure back. A net copies a value that is used twice, so `(esize a)` followed by
+// another use of `a` would copy the whole subtree under `a`. `measure` returns the size and the
+// element instead, rebuilding one node, and `nth` returns the element and the tree.
+
+enum Elem {
+    Leaf(Nat),
+    N2(Nat, Elem, Elem),
+    N3(Nat, Elem, Elem, Elem),
+}
+
+enum Digit {
+    One(Elem),
+    Two(Elem, Elem),
+    Three(Elem, Elem, Elem),
+    Four(Elem, Elem, Elem, Elem),
+}
+
+enum Tree {
+    Empty,
+    Single(Elem),
+    Deep(Nat, Digit, Tree, Digit),
+}
+
+enum View {
+    None,
+    Some(Elem, Tree),
+}
+
+enum Elems {
+    ENil,
+    ECons(Elem, Elems),
+}
+
+// ---- sizes, read without copying ----
+
+fn measure(e: Elem) -> (Nat, Elem) {
+    match e {
+        Leaf(x) => (1, Leaf(x)),
+        N2(s, a, b) => (s, N2(s, a, b)),
+        N3(s, a, b, c) => (s, N3(s, a, b, c)),
+    }
+}
+
+fn n2(a: Elem, b: Elem) -> Elem {
+    let (sa, a) = measure(a);
+    let (sb, b) = measure(b);
+    N2(sa + sb, a, b)
+}
+
+fn n3(a: Elem, b: Elem, c: Elem) -> Elem {
+    let (sa, a) = measure(a);
+    let (sb, b) = measure(b);
+    let (sc, c) = measure(c);
+    N3(sa + (sb + sc), a, b, c)
+}
+
+fn tmeasure(t: Tree) -> (Nat, Tree) {
+    match t {
+        Empty => (0, Empty),
+        Single(x) => {
+            let (sx, x) = measure(x);
+            (sx, Single(x))
+        },
+        Deep(s, pr, m, sf) => (s, Deep(s, pr, m, sf)),
+    }
+}
+
+// A Deep tree of two digits around an empty middle.
+fn deep2(pr: Digit, sf: Digit) -> Tree {
+    let (sp, pr) = dmeasure(pr);
+    let (ss, sf) = dmeasure(sf);
+    Deep(sp + ss, pr, Empty, sf)
+}
+
+fn dmeasure(d: Digit) -> (Nat, Digit) {
+    match d {
+        One(a) => {
+            let (sa, a) = measure(a);
+            (sa, One(a))
+        },
+        Two(a, b) => {
+            let (sa, a) = measure(a);
+            let (sb, b) = measure(b);
+            (sa + sb, Two(a, b))
+        },
+        Three(a, b, c) => {
+            let (sa, a) = measure(a);
+            let (sb, b) = measure(b);
+            let (sc, c) = measure(c);
+            (sa + (sb + sc), Three(a, b, c))
+        },
+        Four(a, b, c, e) => {
+            let (sa, a) = measure(a);
+            let (sb, b) = measure(b);
+            let (sc, c) = measure(c);
+            let (se, e) = measure(e);
+            (sa + sb + (sc + se), Four(a, b, c, e))
+        },
+    }
+}
+
+// ---- cons and snoc ----
+
+fn cons(a: Elem, t: Tree) -> Tree {
+    match t {
+        Empty => Single(a),
+        Single(b) => deep2(One(a), One(b)),
+        Deep(s, pr, m, sf) => {
+            let (sa, a) = measure(a);
+            let s2 = s + sa;
+            match pr {
+                One(b) => Deep(s2, Two(a, b), m, sf),
+                Two(b, c) => Deep(s2, Three(a, b, c), m, sf),
+                Three(b, c, d) => Deep(s2, Four(a, b, c, d), m, sf),
+                Four(b, c, d, e) => Deep(s2, Two(a, b), cons(n3(c, d, e), m), sf),
+            }
+        },
+    }
+}
+
+fn snoc(t: Tree, a: Elem) -> Tree {
+    match t {
+        Empty => Single(a),
+        Single(b) => deep2(One(b), One(a)),
+        Deep(s, pr, m, sf) => {
+            let (sa, a) = measure(a);
+            let s2 = s + sa;
+            match sf {
+                One(b) => Deep(s2, pr, m, Two(b, a)),
+                Two(c, b) => Deep(s2, pr, m, Three(c, b, a)),
+                Three(d, c, b) => Deep(s2, pr, m, Four(d, c, b, a)),
+                Four(e, d, c, b) => Deep(s2, pr, snoc(m, n3(e, d, c)), Two(b, a)),
+            }
+        },
+    }
+}
+
+// ---- uncons ----
+
+fn digit_tree(d: Digit) -> Tree {
+    match d {
+        One(a) => Single(a),
+        Two(a, b) => deep2(One(a), One(b)),
+        Three(a, b, c) => deep2(Two(a, b), One(c)),
+        Four(a, b, c, e) => deep2(Two(a, b), Two(c, e)),
+    }
+}
+
+// A node from the middle tree becomes a digit when it moves up a level.
+fn node_digit(e: Elem) -> Digit {
+    match e {
+        Leaf(x) => One(Leaf(x)),
+        N2(s, a, b) => Two(a, b),
+        N3(s, a, b, c) => Three(a, b, c),
+    }
+}
+
+// The rest of a Deep tree after its prefix ran out: s is the new size.
+fn deep_left(s: Nat, m: Tree, sf: Digit) -> Tree {
+    match uncons(m) {
+        None => digit_tree(sf),
+        Some(node, rest) => Deep(s, node_digit(node), rest, sf),
+    }
+}
+
+fn uncons(t: Tree) -> View {
+    match t {
+        Empty => None,
+        Single(a) => Some(a, Empty),
+        Deep(s, pr, m, sf) => match pr {
+            One(a) => {
+                let (sa, a) = measure(a);
+                Some(a, deep_left(s - sa, m, sf))
+            },
+            Two(a, b) => {
+                let (sa, a) = measure(a);
+                Some(a, Deep(s - sa, One(b), m, sf))
+            },
+            Three(a, b, c) => {
+                let (sa, a) = measure(a);
+                Some(a, Deep(s - sa, Two(b, c), m, sf))
+            },
+            Four(a, b, c, d) => {
+                let (sa, a) = measure(a);
+                Some(a, Deep(s - sa, Three(b, c, d), m, sf))
+            },
+        },
+    }
+}
+
+// ---- concatenation ----
+
+fn cons_all(xs: Elems, t: Tree) -> Tree {
+    match xs {
+        ENil => t,
+        ECons(a, rest) => cons(a, cons_all(rest, t)),
+    }
+}
+
+fn snoc_all(t: Tree, xs: Elems) -> Tree {
+    match xs {
+        ENil => t,
+        ECons(a, rest) => snoc_all(snoc(t, a), rest),
+    }
+}
+
+fn lmeasure(xs: Elems) -> (Nat, Elems) {
+    match xs {
+        ENil => (0, ENil),
+        ECons(a, rest) => {
+            let (sa, a) = measure(a);
+            let (sr, rest) = lmeasure(rest);
+            (sa + sr, ECons(a, rest))
+        },
+    }
+}
+
+fn digit_elems(d: Digit, tail: Elems) -> Elems {
+    match d {
+        One(a) => ECons(a, tail),
+        Two(a, b) => ECons(a, ECons(b, tail)),
+        Three(a, b, c) => ECons(a, ECons(b, ECons(c, tail))),
+        Four(a, b, c, e) => ECons(a, ECons(b, ECons(c, ECons(e, tail)))),
+    }
+}
+
+fn append(xs: Elems, ys: Elems) -> Elems {
+    match xs {
+        ENil => ys,
+        ECons(a, rest) => ECons(a, append(rest, ys)),
+    }
+}
+
+// Group 2 to 12 elements into nodes of 2 and 3.
+fn nodes(xs: Elems) -> Elems {
+    match xs {
+        ENil => ENil,
+        ECons(a, r1) => match r1 {
+            ENil => ECons(a, ENil),
+            ECons(b, r2) => match r2 {
+                ENil => ECons(n2(a, b), ENil),
+                ECons(c, r3) => match r3 {
+                    ENil => ECons(n3(a, b, c), ENil),
+                    ECons(d, r4) => match r4 {
+                        ENil => ECons(n2(a, b), ECons(n2(c, d), ENil)),
+                        ECons(e, r5) => ECons(n3(a, b, c), nodes(ECons(d, ECons(e, r5)))),
+                    },
+                },
+            },
+        },
+    }
+}
+
+fn app3(t1: Tree, ts: Elems, t2: Tree) -> Tree {
+    match t1 {
+        Empty => cons_all(ts, t2),
+        Single(x) => cons(x, cons_all(ts, t2)),
+        Deep(s1, pr1, m1, sf1) => match t2 {
+            Empty => snoc_all(Deep(s1, pr1, m1, sf1), ts),
+            Single(y) => snoc(snoc_all(Deep(s1, pr1, m1, sf1), ts), y),
+            Deep(s2, pr2, m2, sf2) => {
+                let (st, ts) = lmeasure(ts);
+                let mid = digit_elems(sf1, append(ts, digit_elems(pr2, ENil)));
+                Deep(s1 + (st + s2), pr1, app3(m1, nodes(mid), m2), sf2)
+            },
+        },
+    }
+}
+
+fn concat(t1: Tree, t2: Tree) -> Tree {
+    app3(t1, ENil, t2)
+}
+
+// ---- indexing by the cached sizes, handing the structure back ----
+
+fn nth_elem(i: Nat, e: Elem) -> (Nat, Elem) {
+    match e {
+        Leaf(x) => (x, Leaf(x)),
+        N2(s, a, b) => {
+            let (sa, a) = measure(a);
+            if i < sa {
+                let (v, a) = nth_elem(i, a);
+                (v, N2(s, a, b))
+            } else {
+                let (v, b) = nth_elem(i - sa, b);
+                (v, N2(s, a, b))
+            }
+        },
+        N3(s, a, b, c) => {
+            let (sa, a) = measure(a);
+            if i < sa {
+                let (v, a) = nth_elem(i, a);
+                (v, N3(s, a, b, c))
+            } else {
+                let (sb, b) = measure(b);
+                if i < sa + sb {
+                    let (v, b) = nth_elem(i - sa, b);
+                    (v, N3(s, a, b, c))
+                } else {
+                    let (v, c) = nth_elem(i - (sa + sb), c);
+                    (v, N3(s, a, b, c))
+                }
+            }
+        },
+    }
+}
+
+fn nth_list(i: Nat, xs: Elems) -> (Nat, Elems) {
+    match xs {
+        ENil => (0, ENil),
+        ECons(a, rest) => {
+            let (sa, a) = measure(a);
+            if i < sa {
+                let (v, a) = nth_elem(i, a);
+                (v, ECons(a, rest))
+            } else {
+                let (v, rest) = nth_list(i - sa, rest);
+                (v, ECons(a, rest))
+            }
+        },
+    }
+}
+
+// Back from a list of 1 to 4 elements to the digit it came from.
+fn elems_digit(xs: Elems) -> Digit {
+    match xs {
+        ENil => One(Leaf(0)),
+        ECons(a, r1) => match r1 {
+            ENil => One(a),
+            ECons(b, r2) => match r2 {
+                ENil => Two(a, b),
+                ECons(c, r3) => match r3 {
+                    ENil => Three(a, b, c),
+                    ECons(e, r4) => Four(a, b, c, e),
+                },
+            },
+        },
+    }
+}
+
+fn nth_digit(i: Nat, d: Digit) -> (Nat, Digit) {
+    let (v, xs) = nth_list(i, digit_elems(d, ENil));
+    (v, elems_digit(xs))
+}
+
+fn nth(i: Nat, t: Tree) -> (Nat, Tree) {
+    match t {
+        Empty => (0, Empty),
+        Single(x) => {
+            let (v, x) = nth_elem(i, x);
+            (v, Single(x))
+        },
+        Deep(s, pr, m, sf) => {
+            let (sp, pr) = dmeasure(pr);
+            if i < sp {
+                let (v, pr) = nth_digit(i, pr);
+                (v, Deep(s, pr, m, sf))
+            } else {
+                let (sm, m) = tmeasure(m);
+                if i < sp + sm {
+                    let (v, m) = nth(i - sp, m);
+                    (v, Deep(s, pr, m, sf))
+                } else {
+                    let (v, sf) = nth_digit(i - (sp + sm), sf);
+                    (v, Deep(s, pr, m, sf))
+                }
+            }
+        },
+    }
+}
+
+// ---- workload ----
+
+fn next(x: Nat) -> Nat {
+    (x + 389) % 1000
+}
+
+// n values from the seed, alternately consed and snoced: the order is checked by `drain`.
+fn build(n: Nat, seed: Nat, t: Tree) -> Tree {
+    match n {
+        0 => t,
+        k => {
+            let s = next(seed);
+            if n % 2 == 0 {
+                build(n - 1, s, cons(Leaf(s), t))
+            } else {
+                build(n - 1, s, snoc(t, Leaf(s)))
+            }
+        },
+    }
+}
+
+// Sum of (i + 1) * x over the sequence, front to back, mod 1000000007.
+fn drain(t: Tree, i: Nat) -> Nat {
+    match uncons(t) {
+        None => 0,
+        Some(a, rest) => match a {
+            Leaf(x) => (i * x + drain(rest, i + 1)) % 1000000007,
+            N2(s, b, c) => 0,
+            N3(s, b, c, d) => 0,
+        },
+    }
+}
+
+// Sum of the elements at positions i, i + step, … below n.
+fn probe(t: Tree, i: Nat, step: Nat, n: Nat, acc: Nat) -> Nat {
+    if i < n {
+        let (v, t) = nth(i, t);
+        probe(t, i + step, step, n, acc + v)
+    } else {
+        acc
+    }
+}
+
+// One version, used once: build two sequences, concatenate, drain.
+fn linear(n: Nat) -> Nat {
+    let (size, t) = tmeasure(concat(build(n, 7, Empty), build(n, 11, Empty)));
+    size + drain(t, 1)
+}
+
+// The same tree, read by position every 7 elements.
+fn indexed(n: Nat) -> Nat {
+    let (size, t) = tmeasure(concat(build(n, 7, Empty), build(n, 11, Empty)));
+    probe(t, 0, 7, size, 0)
+}
+
+// One version, used once and used twice: the difference is the cost of sharing it.
+fn single(n: Nat) -> Nat {
+    drain(cons(Leaf(1), build(n, 7, Empty)), 1)
+}
+
+fn shared_(n: Nat) -> Nat {
+    let shared t = build(n, 7, Empty);
+    drain(cons(Leaf(1), t), 1) + drain(snoc(t, Leaf(2)), 1)
+}
+
+fn main() -> Nat {
+    linear(100) + (indexed(100) + shared_(100))
+}

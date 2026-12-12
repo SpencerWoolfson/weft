@@ -1,0 +1,54 @@
+// Build-first alpha-beta (pre-G2 reference for interaction comparisons).
+// Same Tree and logic as the old alphabeta.sexpr; do not use as the canonical program.
+
+enum Tree {
+    Leaf(Nat),
+    Node(Tree, Tree),
+}
+
+fn build(depth: Nat, pos: Nat) -> Tree {
+    match depth {
+        0 => Leaf(pos),
+        d => {
+            let d1 = depth - 1;
+            let p2 = pos * 2;
+            Node(build(d1, p2), build(d1, p2 + 1))
+        },
+    }
+}
+
+fn abMax(t: Tree, alpha: Nat, beta: Nat) -> Nat {
+    match t {
+        Leaf(v) => v,
+        Node(l, r) => {
+            let v1 = abMin(l, alpha, beta);
+            if v1 < beta {
+                let a1 = max(alpha, v1);
+                let v2 = abMin(r, a1, beta);
+                max(v1, v2)
+            } else {
+                v1
+            }
+        },
+    }
+}
+
+fn abMin(t: Tree, alpha: Nat, beta: Nat) -> Nat {
+    match t {
+        Leaf(v) => v,
+        Node(l, r) => {
+            let v1 = abMax(l, alpha, beta);
+            if alpha < v1 {
+                let b1 = min(beta, v1);
+                let v2 = abMax(r, alpha, b1);
+                min(v1, v2)
+            } else {
+                v1
+            }
+        },
+    }
+}
+
+fn main() -> Nat {
+    abMax(build(4, 1), 0, 255)
+}

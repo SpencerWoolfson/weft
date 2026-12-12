@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-label="Three rules, each shown before and after. Compute: the number 3 meets a plus node holding 4 and becomes 7. Copy: the number 5 meets a copy node and becomes two 5s. Erase: an eraser meets a node and becomes two erasers, one for each of its wires.">
+<style>
+  .bg { fill: #ffffff; }
+  .wire { stroke: #8a8f98; stroke-width: 1.4; fill: none; }
+  .arc { stroke: #e8590c; stroke-width: 2.6; fill: none; }
+  .arrow { stroke: #8a8f98; stroke-width: 1.6; fill: none; }
+  .head { fill: #8a8f98; }
+  .t { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #1f2328; }
+  .h { font-family: -apple-system, system-ui, sans-serif; font-size: 15px; font-weight: 600; fill: #e8590c; }
+  .sub { font-family: -apple-system, system-ui, sans-serif; font-size: 12.5px; fill: #656d76; }
+  .con { fill: #dbeafe; stroke: #2563eb; stroke-width: 1.4; }
+  .dup { fill: #fce7f3; stroke: #db2777; stroke-width: 1.4; }
+  .op { fill: #fef3c7; stroke: #d97706; stroke-width: 1.4; }
+  .num { fill: #f6f8fa; stroke: #57606a; stroke-width: 1.4; }
+  .erase, .end { fill: #57606a; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .wire, .arrow { stroke: #6e7681; }
+    .head { fill: #6e7681; }
+    .t { fill: #e6edf3; }
+    .sub { fill: #8d96a0; }
+    .con { fill: #172554; stroke: #60a5fa; }
+    .dup { fill: #500724; stroke: #f472b6; }
+    .op { fill: #451a03; stroke: #fbbf24; }
+    .num { fill: #161b22; stroke: #8d96a0; }
+    .erase, .end { fill: #8d96a0; }
+  }
+</style>
+<rect class="bg" width="900" height="330"/>
+<defs>
+  <g id="down"><path class="arrow" d="M0 0 V24"/><path class="head" d="M-5 22 L0 31 L5 22 Z"/></g>
+</defs>
+
+<!-- compute -->
+<g transform="translate(0 0)">
+  <text class="h" x="150" y="28" text-anchor="middle">compute</text>
+  <path class="arc" d="M100 72 C100 40, 190 38, 190 66"/>
+  <rect class="num" x="86" y="72" width="28" height="20" rx="10"/><text class="t" x="100" y="86" text-anchor="middle">3</text>
+  <path class="wire" d="M182 94 L166 120"/><path class="wire" d="M198 94 L214 136"/>
+  <path class="op" d="M190 66 L206 94 L174 94 Z"/><text class="t" x="190" y="89" text-anchor="middle">+</text>
+  <rect class="num" x="152" y="120" width="28" height="20" rx="10"/><text class="t" x="166" y="134" text-anchor="middle">4</text>
+  <circle class="end" cx="214" cy="139" r="3"/><text class="t" x="224" y="143">out</text>
+  <use href="#down" x="150" y="166"/>
+  <rect class="num" x="136" y="214" width="28" height="20" rx="10"/><text class="t" x="150" y="228" text-anchor="middle">7</text>
+  <path class="wire" d="M150 234 V262"/><circle class="end" cx="150" cy="265" r="3"/><text class="t" x="160" y="269">out</text>
+  <text class="sub" x="150" y="306" text-anchor="middle">A number meets an operation: do the sum.</text>
+</g>
+
+<!-- copy -->
+<g transform="translate(300 0)">
+  <text class="h" x="150" y="28" text-anchor="middle">copy</text>
+  <path class="arc" d="M100 72 C100 40, 190 38, 190 66"/>
+  <rect class="num" x="86" y="72" width="28" height="20" rx="10"/><text class="t" x="100" y="86" text-anchor="middle">5</text>
+  <path class="wire" d="M182 94 L168 136"/><path class="wire" d="M198 94 L212 136"/>
+  <path class="dup" d="M190 64 L208 94 L172 94 Z"/><text class="t" x="190" y="89" text-anchor="middle" font-size="10">dup</text>
+  <circle class="end" cx="168" cy="139" r="3"/><text class="t" x="152" y="143" text-anchor="end">a</text>
+  <circle class="end" cx="212" cy="139" r="3"/><text class="t" x="222" y="143">b</text>
+  <use href="#down" x="150" y="166"/>
+  <rect class="num" x="106" y="214" width="28" height="20" rx="10"/><text class="t" x="120" y="228" text-anchor="middle">5</text>
+  <rect class="num" x="166" y="214" width="28" height="20" rx="10"/><text class="t" x="180" y="228" text-anchor="middle">5</text>
+  <path class="wire" d="M120 234 V262"/><circle class="end" cx="120" cy="265" r="3"/><text class="t" x="110" y="269" text-anchor="end">a</text>
+  <path class="wire" d="M180 234 V262"/><circle class="end" cx="180" cy="265" r="3"/><text class="t" x="190" y="269">b</text>
+  <text class="sub" x="150" y="306" text-anchor="middle">A value meets a copier: two values.</text>
+</g>
+
+<!-- erase -->
+<g transform="translate(600 0)">
+  <text class="h" x="150" y="28" text-anchor="middle">erase</text>
+  <path class="arc" d="M100 76 C100 40, 190 38, 190 66"/>
+  <circle class="erase" cx="100" cy="80" r="6"/>
+  <path class="wire" d="M182 94 L168 136"/><path class="wire" d="M198 94 L212 136"/>
+  <path class="con" d="M190 66 L206 94 L174 94 Z"/>
+  <circle class="end" cx="168" cy="139" r="3"/><text class="t" x="152" y="143" text-anchor="end">x</text>
+  <circle class="end" cx="212" cy="139" r="3"/><text class="t" x="222" y="143">y</text>
+  <use href="#down" x="150" y="166"/>
+  <circle class="erase" cx="120" cy="226" r="6"/><circle class="erase" cx="180" cy="226" r="6"/>
+  <path class="wire" d="M120 232 V262"/><circle class="end" cx="120" cy="265" r="3"/><text class="t" x="110" y="269" text-anchor="end">x</text>
+  <path class="wire" d="M180 232 V262"/><circle class="end" cx="180" cy="265" r="3"/><text class="t" x="190" y="269">y</text>
+  <text class="sub" x="150" y="306" text-anchor="middle">An eraser meets a node: free it, pass it on.</text>
+</g>
+</svg>

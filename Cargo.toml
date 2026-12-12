@@ -1,0 +1,11 @@
+# Workspace for the whole repository, so cargo works from the root or from a member.
+# Design notes §7 plans more crates; each becomes a member here.
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+# Thin LTO lets the runtime inline the `net` crate's small functions (`Port::value`, `shift`,
+# `Operations::evaluate`), which it calls on every interaction across the crate boundary. Measured
+# 2026-11-13: about 5–10% faster on one thread (runtime-notes §6).
+[profile.release]
+lto = "thin"

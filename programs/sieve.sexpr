@@ -1,0 +1,14 @@
+; Count the primes below n with an Array of flags: 0 = maybe prime, 1 = composite.
+
+(def (cross (a Array) (j Nat) (p Nat) (n Nat)) Array
+  (if (< j n) (cross (set a j 1) (+ j p) p n) a))
+
+(def (sieve (ω a Array) (p Nat) (n Nat) (count Nat)) Nat
+  (if (< p n)
+      (if (== (get a p) 0)
+          ; `*` is checked, so p * p is an error from p = 65536 on. Past that, p * p > n anyway.
+          (sieve (if (< p 65536) (cross a (* p p) p n) a) (+ p 1) n (+ count 1))
+          (sieve a (+ p 1) n count))
+      count))
+
+(def (main) Nat (sieve (array 1000) 2 1000 0))

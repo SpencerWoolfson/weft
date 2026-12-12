@@ -1,0 +1,41 @@
+; C42 String RLE: run-length encode / decode round-trip on Unicode scalars.
+;
+; Encode: `Array` of alternating (scalar, run-length) `Nat` pairs via `get`/`len` on `String`.
+; Decode: `repeat-push` rebuilds with `push` (no `Nat`→char literal except scalar codes).
+; CI: short ASCII plus one non-ASCII scalar run (`"ééa"`).
+; String `==` (gap-closing C2) lets tests assert round-trip in-language.
+
+(def (repeat-push (s String) (ch Nat) (n Nat)) String
+  (if (== n 0) s
+      (repeat-push (push s ch) ch (- n 1))))
+
+(def (decode-pairs (ω a Array) (i Nat) (n Nat) (out String)) String
+  (if (== i n) out
+      (let (ch (get a i))
+        (let (run (get a (+ i 1)))
+          (decode-pairs a (+ i 2) n (repeat-push out ch run))))))
+
+(def (decode (ω a Array)) String
+  (decode-pairs a 0 (len a) ""))
+
+(def (encode-at (ω s String) (i Nat) (n Nat) (prev Nat) (run Nat) (acc Array)) Array
+  (if (== i n)
+      (if (== run 0) acc (push (push acc prev) run))
+      (let (ch (get s i))
+        (if (== run 0)
+            (encode-at s (+ i 1) n ch 1 acc)
+            (if (== ch prev)
+                (encode-at s (+ i 1) n prev (+ run 1) acc)
+                (encode-at s (+ i 1) n ch 1 (push (push acc prev) run)))))))
+
+(def (encode (ω s String)) Array
+  (encode-at s 0 (len s) 0 0 (array 0 0)))
+
+(def (round-trip (s String)) String
+  (decode (encode s)))
+
+; In-language oracle: round-trip equals the input (C2).
+(def (round-trip-ok (ω s String)) Bool
+  (== (round-trip s) s))
+
+(def (main) Bool (round-trip-ok "aaabbc"))

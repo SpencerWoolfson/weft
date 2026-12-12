@@ -1,0 +1,22 @@
+; A5: build a balanced Nat tree then fold (+), mod 1000 — same shape as programs/expr
+; but only Add (allocation + erase + independent folds). Closed form via Rust mirror in NOTES.
+
+(data Tree
+  (Leaf Nat)
+  (Node Tree Tree))
+
+(def (build (depth Nat) (seed Nat)) Tree
+  (match depth
+    (0 (Leaf (% seed 10)))
+    (d (let ((d1 (- depth 1))
+             (l (build d1 (% (+ (* seed 31) 7) 1000)))
+             (r (build d1 (% (+ (* seed 17) 3) 1000))))
+         (Node l r)))))
+
+(def (fold (t Tree)) Nat
+  (match t
+    ((Leaf n) n)
+    ((Node a b) (% (+ (fold a) (fold b)) 1000))))
+
+; depth 16 is enough work for process wall; answer recorded in NOTES
+(def (main) Nat (fold (build 16 1)))

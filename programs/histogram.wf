@@ -1,0 +1,43 @@
+// Count n generated values into 1000 buckets, then report the largest bucket.
+
+enum List {
+    Nil,
+    Cons(Nat, List),
+}
+
+fn next(x: Nat) -> Nat {
+    (x + 389) % 1000
+}
+
+fn gen(n: Nat, seed: Nat) -> List {
+    match n {
+        0 => Nil,
+        k => {
+            let s = next(seed);
+            Cons(s, gen(n - 1, s))
+        },
+    }
+}
+
+fn bump(shared h: Array, i: Nat) -> Array {
+    set(h, i, get(h, i) + 1)
+}
+
+fn count(xs: List, h: Array) -> Array {
+    match xs {
+        Nil => h,
+        Cons(x, rest) => count(rest, bump(h, x)),
+    }
+}
+
+fn largest(shared h: Array, i: Nat, best: Nat) -> Nat {
+    if i < len(h) {
+        largest(h, i + 1, max(best, get(h, i)))
+    } else {
+        best
+    }
+}
+
+fn main() -> Nat {
+    largest(count(gen(3000, 7), array(1000)), 0, 0)
+}

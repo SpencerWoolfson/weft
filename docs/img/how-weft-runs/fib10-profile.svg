@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="444" height="250" viewBox="0 0 444 250">
+<style>
+  .bg { fill: #ffffff; }
+  .wire { stroke: #8a8f98; stroke-width: 1.4; fill: none; }
+  .arc { stroke: #e8590c; stroke-width: 2.6; fill: none; }
+  .rule { fill: #e8590c; font-weight: 600; }
+  .t { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #1f2328; }
+  .title { font-family: -apple-system, system-ui, sans-serif; font-size: 14px; fill: #1f2328; }
+  .sub { font-family: -apple-system, system-ui, sans-serif; font-size: 12px; fill: #656d76; }
+  .con { fill: #dbeafe; stroke: #2563eb; }
+  .dup { fill: #fce7f3; stroke: #db2777; }
+  .ctor { fill: #ede9fe; stroke: #7c3aed; }
+  .op { fill: #fef3c7; stroke: #d97706; }
+  .switch { fill: #dcfce7; stroke: #16a34a; }
+  .num { fill: #f6f8fa; stroke: #57606a; }
+  .ref { fill: #f6f8fa; stroke: #0969da; }
+  .erase { fill: #57606a; }
+  .root { fill: #1f2328; }
+  .active { stroke-width: 2.6; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .wire { stroke: #6e7681; }
+    .t, .title { fill: #e6edf3; }
+    .sub { fill: #8d96a0; }
+    .con { fill: #172554; stroke: #60a5fa; }
+    .dup { fill: #500724; stroke: #f472b6; }
+    .ctor { fill: #2e1065; stroke: #a78bfa; }
+    .op { fill: #451a03; stroke: #fbbf24; }
+    .switch { fill: #052e16; stroke: #4ade80; }
+    .num, .ref { fill: #161b22; stroke: #8d96a0; }
+    .erase { fill: #8d96a0; }
+    .root { fill: #e6edf3; }
+  } .bar { fill: #2563eb; } @media (prefers-color-scheme: dark) { .bar { fill: #60a5fa; } }</style>
+<rect class="bg" width="100%" height="100%"/>
+<text class="title" x="24" y="22">fib(10): parallelism</text>
+<text class="sub" x="24" y="40">794 interactions in 46 rounds: 17.3 at once on average, 84 at most</text>
+<rect class="bar" x="44.5" y="212.0952380952381" width="7" height="1.9047619047619047"/>
+<rect class="bar" x="52.5" y="210.1904761904762" width="7" height="3.8095238095238093"/>
+<rect class="bar" x="60.5" y="210.1904761904762" width="7" height="3.8095238095238093"/>
+<rect class="bar" x="68.5" y="210.1904761904762" width="7" height="3.8095238095238093"/>
+<rect class="bar" x="76.5" y="206.38095238095238" width="7" height="7.619047619047619"/>
+<rect class="bar" x="84.5" y="206.38095238095238" width="7" height="7.619047619047619"/>
+<rect class="bar" x="92.5" y="206.38095238095238" width="7" height="7.619047619047619"/>
+<rect class="bar" x="100.5" y="198.76190476190476" width="7" height="15.238095238095237"/>
+<rect class="bar" x="108.5" y="198.76190476190476" width="7" height="15.238095238095237"/>
+<rect class="bar" x="116.5" y="198.76190476190476" width="7" height="15.238095238095237"/>
+<rect class="bar" x="124.5" y="183.52380952380952" width="7" height="30.476190476190474"/>
+<rect class="bar" x="132.5" y="183.52380952380952" width="7" height="30.476190476190474"/>
+<rect class="bar" x="140.5" y="183.52380952380952" width="7" height="30.476190476190474"/>
+<rect class="bar" x="148.5" y="153.04761904761904" width="7" height="60.95238095238095"/>
+<rect class="bar" x="156.5" y="153.04761904761904" width="7" height="60.95238095238095"/>
+<rect class="bar" x="164.5" y="153.04761904761904" width="7" height="60.95238095238095"/>
+<rect class="bar" x="172.5" y="101.61904761904762" width="7" height="112.38095238095238"/>
+<rect class="bar" x="180.5" y="113.04761904761905" width="7" height="100.95238095238095"/>
+<rect class="bar" x="188.5" y="114.95238095238095" width="7" height="99.04761904761905"/>
+<rect class="bar" x="196.5" y="54" width="7" height="160"/>
+<rect class="bar" x="204.5" y="111.14285714285714" width="7" height="102.85714285714286"/>
+<rect class="bar" x="212.5" y="122.57142857142858" width="7" height="91.42857142857142"/>
+<rect class="bar" x="220.5" y="78.76190476190476" width="7" height="135.23809523809524"/>
+<rect class="bar" x="228.5" y="153.04761904761904" width="7" height="60.95238095238095"/>
+<rect class="bar" x="236.5" y="162.57142857142856" width="7" height="51.42857142857143"/>
+<rect class="bar" x="244.5" y="149.23809523809524" width="7" height="64.76190476190476"/>
+<rect class="bar" x="252.5" y="185.42857142857142" width="7" height="28.571428571428573"/>
+<rect class="bar" x="260.5" y="187.33333333333334" width="7" height="26.666666666666664"/>
+<rect class="bar" x="268.5" y="191.14285714285714" width="7" height="22.857142857142854"/>
+<rect class="bar" x="276.5" y="196.85714285714286" width="7" height="17.142857142857142"/>
+<rect class="bar" x="284.5" y="200.66666666666666" width="7" height="13.333333333333332"/>
+<rect class="bar" x="292.5" y="202.57142857142858" width="7" height="11.428571428571427"/>
+<rect class="bar" x="300.5" y="204.47619047619048" width="7" height="9.523809523809524"/>
+<rect class="bar" x="308.5" y="206.38095238095238" width="7" height="7.619047619047619"/>
+<rect class="bar" x="316.5" y="206.38095238095238" width="7" height="7.619047619047619"/>
+<rect class="bar" x="324.5" y="208.28571428571428" width="7" height="5.7142857142857135"/>
+<rect class="bar" x="332.5" y="208.28571428571428" width="7" height="5.7142857142857135"/>
+<rect class="bar" x="340.5" y="210.1904761904762" width="7" height="3.8095238095238093"/>
+<rect class="bar" x="348.5" y="210.1904761904762" width="7" height="3.8095238095238093"/>
+<rect class="bar" x="356.5" y="212.0952380952381" width="7" height="1.9047619047619047"/>
+<rect class="bar" x="364.5" y="212.0952380952381" width="7" height="1.9047619047619047"/>
+<rect class="bar" x="372.5" y="212.0952380952381" width="7" height="1.9047619047619047"/>
+<rect class="bar" x="380.5" y="212.0952380952381" width="7" height="1.9047619047619047"/>
+<rect class="bar" x="388.5" y="212.0952380952381" width="7" height="1.9047619047619047"/>
+<rect class="bar" x="396.5" y="212.0952380952381" width="7" height="1.9047619047619047"/>
+<rect class="bar" x="404.5" y="212.0952380952381" width="7" height="1.9047619047619047"/>
+<rect class="bar" x="412.5" y="214" width="7" height="0"/>
+<line class="wire" x1="44" y1="214" x2="420" y2="214"/>
+<text class="sub" x="38" y="64" text-anchor="end">84</text>
+<text class="sub" x="38" y="214" text-anchor="end">0</text>
+<text class="sub" x="232" y="240" text-anchor="middle">round</text>
+</svg>

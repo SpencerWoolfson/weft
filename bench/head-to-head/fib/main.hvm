@@ -1,0 +1,15 @@
+// A1: naive tree-recursive Fibonacci (same algorithm as our fib.ic).
+// HVM2 switch: n=0 → 0; n=1 → 1; else m=n-2 → fib(m+1)+fib(m).
+// Expected: fib(10) = 55 (below 2^24).
+
+@main = a
+  & @fib ~ (10 a)
+
+@fib = (?((0 @fib1) a) a)
+@fib1 = (?((1 @fibn) a) a)
+
+@fibn = ({x y} r)
+  & x ~ $([+1] xp)
+  & @fib ~ (xp p)
+  & @fib ~ (y q)
+  & p ~ $([+] $(q r))

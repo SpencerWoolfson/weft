@@ -1,0 +1,5 @@
+target/
+.DS_Store
+
+# Brand PNGs are built from the SVGs by docs/brand/make.py; only the SVGs are committed.
+docs/brand/*.png

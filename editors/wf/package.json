@@ -1,0 +1,28 @@
+{
+  "name": "wf",
+  "displayName": "Weft (.wf)",
+  "description": "Syntax highlighting for Weft programs (.wf).",
+  "version": "0.1.0",
+  "publisher": "weft",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "weft",
+        "aliases": ["Weft", "wf"],
+        "extensions": [".wf"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "weft",
+        "scopeName": "source.weft",
+        "path": "./syntaxes/weft.tmLanguage.json"
+      }
+    ]
+  }
+}

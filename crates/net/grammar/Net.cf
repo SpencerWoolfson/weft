@@ -1,0 +1,101 @@
+-- Text format for interaction nets.
+-- This LBNF grammar is the specification. The hand-written parser in src/syntax.rs follows it
+-- rule for rule. Check it with `bnfc --check grammar/Net.cf`.
+--
+-- Example:
+--   @main [out] =
+--     #10u  ~ ?[@zero @many](* out)
+--   @zero = (* #0u)
+--   @many = (n (* n))
+--
+-- Body lines are `left ~ right` (a leading `&` is still accepted). Ops use a dotted two-letter
+-- alphabet: $(.AD x r). Every variable must appear exactly twice; the parser checks this.
+
+entrypoints Book ;
+
+MkBook.  Book   ::= [Def] ;
+-- Entry: @name [p q] = …  desugars to root (p (q …)); or @name = Tree as before.
+MkDef.   Def    ::= RefName DefHead [Redex] ;
+DefPorts. DefHead ::= "[" [Name] "]" "=" ;
+DefRoot.  DefHead ::= "=" Tree ;
+-- Redex: optional "&", then Tree "~" Tree. Prefer bare `a ~ b`.
+MkRedex. Redex  ::= OptAnd Tree "~" Tree ;
+NoAnd.   OptAnd ::= ;
+YesAnd.  OptAnd ::= "&" ;
+separator Def "" ;
+separator Redex "" ;
+separator Name "" ;
+
+TEra.   Tree   ::= "*" ;
+TVar.   Tree   ::= Name ;
+TVal.   Tree   ::= ValLit ;
+TStr.   Tree   ::= StrLit ;
+TRef.   Tree   ::= RefName ;
+TCon.   Tree   ::= "(" Tree Tree ")" ;
+TDup.   Tree   ::= "{" Level Tree Tree "}" ;
+-- A constructor node: the labelled combinator whose label is constructor tag Integer with the
+-- constructor bit set (proposals/constructor-labels.md). Its two trees are the fields: <t f *> for one
+-- field, <t a b> for two, <t a (b ...)> for more.
+TCtor.  Tree   ::= "<" Integer Tree Tree ">" ;
+-- A leading "-" sets the op's signed bit. $(.MN a b) is unsigned; $(-.MN a b) is signed.
+TOpe.   Tree   ::= "$" "(" Sign Op Stage Tree Tree ")" ;
+NoSign.  Sign   ::= ;
+YesSign. Sign   ::= "-" ;
+-- A table: on value k, branch k gets (x r). In ?[...] the last branch is the default: a value past
+-- the end goes there as (k (x r)). In ?=[...] there is no default: the value is always below the
+-- number of branches, and every branch gets (x r).
+TSwi.   Tree   ::= "?" Exact "[" [RefName] "]" "(" Tree Tree ")" ;
+HasDefault. Exact ::= ;
+NoDefault.  Exact ::= "=" ;
+
+separator nonempty RefName "" ;
+
+-- An omitted level means 1. Level 0 is reserved for CON (proposals/labelled-combinator.md), so the
+-- parser rejects `{0 ...}`. Levels must also be below 2^26 (CTOR_BIT): labels from 2^26 up are
+-- constructors (`<t a b>`), so a DUP there would silently become one. The grammar cannot state
+-- either bound with the Integer token, so the parser checks both.
+LvlNone. Level ::= ;
+LvlSome. Level ::= Integer ;
+
+-- Closed two-letter op alphabet with a leading `.` (avoids collisions with names).
+OpAD. Op ::= ".AD" ;
+OpSB. Op ::= ".SB" ;
+OpML. Op ::= ".ML" ;
+OpMH. Op ::= ".MH" ;
+OpDV. Op ::= ".DV" ;
+OpMD. Op ::= ".MD" ;
+OpAN. Op ::= ".AN" ;
+OpOR. Op ::= ".OR" ;
+OpXR. Op ::= ".XR" ;
+OpSL. Op ::= ".SL" ;
+OpSR. Op ::= ".SR" ;
+OpLT. Op ::= ".LT" ;
+OpEQ. Op ::= ".EQ" ;
+OpMN. Op ::= ".MN" ;
+OpMX. Op ::= ".MX" ;
+-- Checked add and multiply: overflow is an error. The sign bit (`-`) says which overflow, signed
+-- or unsigned. `.AD` and `.ML` wrap.
+OpCA. Op ::= ".CA" ;
+OpCM. Op ::= ".CM" ;
+-- Convert: the first operand's bits with the second operand's kind (`#0u` for U32, `#0` for I32).
+OpCV. Op ::= ".CV" ;
+-- Wrapping subtract, mod 2^32. `.SB` is checked.
+OpSW. Op ::= ".SW" ;
+OpNW. Op ::= ".NW" ;
+OpLN. Op ::= ".LN" ;
+OpGT. Op ::= ".GT" ;
+OpST. Op ::= ".ST" ;
+OpPH. Op ::= ".PH" ;
+OpPP. Op ::= ".PP" ;
+OpUC. Op ::= ".UC" ;
+
+Stage0. Stage  ::= ;
+Stage1. Stage  ::= "'" ;
+
+token RefName '@' (letter | '_') (letter | digit | '_' | '.' | '-')* ;
+token ValLit  '#' ('-'? digit+ 'u'? | {"true"} | {"false"}) ;
+-- UTF-8 text. The hand parser accepts \\ \" \n \t and \u{hex}, and rejects a raw newline.
+token StrLit '"' ((char - ["\"\\"]) | '\\' char)* '"' ;
+token Name    (letter | '_') (letter | digit | '_' | '.' | '-')* ;
+
+comment "//" ;

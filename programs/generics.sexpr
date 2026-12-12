@@ -1,0 +1,32 @@
+; Generic data and functions: a List and an Option over any type, with map, length and head.
+; One compiled copy of each function serves every type, because types are erased
+; (`work/surface-syntax.md`, step 6): sum(map(double, [1, 2, 3])) + count of evens in [1, 2, 4]
+; + length(Nil) + length([true, false]) + head([7]) = 12 + 2 + 0 + 2 + 7 = 23.
+
+(data (List A) (Nil) (Cons A (List A)))
+(data (Option A) (None) (Some A))
+
+(def (map (? A Type) (? B Type) (ω f (-> A B)) (xs (List A))) (List B)
+  (match xs ((Nil) Nil) ((Cons x r) (Cons (f x) (map f r)))))
+
+(def (length (? A Type) (xs (List A))) Nat
+  (match xs ((Nil) 0) ((Cons _ r) (+ 1 (length r)))))
+
+(def (head (? A Type) (xs (List A))) (Option A)
+  (match xs ((Nil) None) ((Cons x _) (Some x))))
+
+(def (sum (xs (List Nat))) Nat
+  (match xs ((Nil) 0) ((Cons x r) (+ x (sum r)))))
+
+(def (is-even (n Nat)) Bool (== (% n 2) 0))
+(def (count-true (xs (List Bool))) Nat
+  (match xs ((Nil) 0) ((Cons b r) (+ (if b 1 0) (count-true r)))))
+
+(def (double (n Nat)) Nat (* n 2))
+
+(def (main) Nat
+  (+ (sum (map double (Cons 1 (Cons 2 (Cons 3 Nil)))))
+     (+ (count-true (map is-even (Cons 1 (Cons 2 (Cons 4 Nil)))))
+        (+ (length Nil)
+           (+ (length (Cons true (Cons false Nil)))
+              (match (head (Cons 7 Nil)) ((None) 0) ((Some x) x)))))))

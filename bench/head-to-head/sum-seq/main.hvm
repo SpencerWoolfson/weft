@@ -1,0 +1,10 @@
+// A2: sequential sum 0..(n-1) with u24 wrap. n=1000000 → 4908768.
+
+@main = a
+  & @go ~ (1000000 (0 a))
+
+@go = (?(((a a) @step) b) b)
+
+@step = ({x y} (acc r))
+  & acc ~ $([+] $(x acc2))
+  & @go ~ (y (acc2 r))

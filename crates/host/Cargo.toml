@@ -1,0 +1,22 @@
+[package]
+name = "host"
+version = "0.0.0"
+edition = "2024"
+description = "The weft command: compile and run Weft programs on every core"
+license = "MIT"
+
+# The command is `weft`; the package keeps its name, so `cargo run -p host` still works.
+# `cargo install --path crates/host` puts `weft` on your PATH.
+[[bin]]
+name = "weft"
+path = "src/main.rs"
+
+[dependencies]
+compiler = { path = "../compiler" }
+csv = "1"
+desugar = { path = "../desugar" }
+elaborator = { path = "../elaborator" }
+lang = { path = "../lang" }
+net = { path = "../net" }
+runtime = { path = "../runtime" }
+serde_json = "1"

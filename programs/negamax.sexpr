@@ -1,0 +1,23 @@
+; G4: one recursive alpha-beta with a `maxing` flag (negamax-shaped; Nat scores, no sign flip).
+; Same complete binary tree as `alphabeta.sexpr` / `g28-ladder.sexpr` (leaf = pos at depth 0).
+; Question: does one function match separate abMax/abMin?
+
+(def (ab (maxing Bool) (depth Nat) (pos Nat) (alpha Nat) (beta Nat)) Nat
+  (match depth
+    (0 pos)
+    (d (let ((d1 (- depth 1)) (p2 (* pos 2)))
+         (if maxing
+             (let (v1 (ab false d1 p2 alpha beta))
+               (if (< v1 beta)
+                   (let ((a1 (max alpha v1))
+                         (v2 (ab false d1 (+ p2 1) a1 beta)))
+                     (max v1 v2))
+                   v1))
+             (let (v1 (ab true d1 p2 alpha beta))
+               (if (< alpha v1)
+                   (let ((b1 (min beta v1))
+                         (v2 (ab true d1 (+ p2 1) alpha b1)))
+                     (min v1 v2))
+                   v1)))))))
+
+(def (main) Nat (ab true 4 1 0 255))

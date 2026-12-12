@@ -1,0 +1,10 @@
+// C35 Batcher sort end-to-end: `(sort v)` → sortnet bitonic network (deferred at compile).
+//
+// n = 8 (stored network; sortnet `generate 8` uses 19 comparators, Batcher odd–even merge for larger
+// powers of two). Input scrambled: 37 12 51 8 23 4 19 31 → sorted ascending 4…51.
+// Not in Criterion / `emit_corpus`.
+
+fn main() -> Vec<Nat, 8> {
+    let v = [37, 12, 51, 8, 23, 4, 19, 31];
+    sort(v)
+}

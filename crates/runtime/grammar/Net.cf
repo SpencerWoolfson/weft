@@ -1,0 +1,85 @@
+-- Text format for interaction nets.
+-- This LBNF grammar is the specification. The hand-written parser in src/syntax.rs follows it
+-- rule for rule. Check it with `bnfc --check grammar/Net.cf`.
+--
+-- Example:
+--   @main [out] =
+--     #10u  ~ ?[@zero @many](* out)
+--   @zero = (* #0u)
+--   @many = (n (* n))
+--
+-- Body lines are `left ~ right` (a leading `&` is still accepted). Ops use a dotted two-letter
+-- alphabet: $(.AD x r). Every variable must appear exactly twice; the parser checks this.
+
+entrypoints Book ;
+
+MkBook.  Book   ::= [Def] ;
+-- Entry: @name [p q] = …  desugars to root (p (q …)); or @name = Tree as before.
+MkDef.   Def    ::= RefName DefHead [Redex] ;
+DefPorts. DefHead ::= "[" [Name] "]" "=" ;
+DefRoot.  DefHead ::= "=" Tree ;
+-- Redex: optional "&", then Tree "~" Tree. Prefer bare `a ~ b`.
+MkRedex. Redex  ::= OptAnd Tree "~" Tree ;
+NoAnd.   OptAnd ::= ;
+YesAnd.  OptAnd ::= "&" ;
+separator Def "" ;
+separator Redex "" ;
+separator Name "" ;
+
+TEra.   Tree   ::= "*" ;
+TVar.   Tree   ::= Name ;
+TVal.   Tree   ::= ValLit ;
+TStr.   Tree   ::= StrLit ;
+TRef.   Tree   ::= RefName ;
+TCon.   Tree   ::= "(" Tree Tree ")" ;
+TDup.   Tree   ::= "{" Level Tree Tree "}" ;
+-- A leading "-" sets the op's signed bit. $(.MN a b) is unsigned; $(-.MN a b) is signed.
+TOpe.   Tree   ::= "$" "(" Sign Op Stage Tree Tree ")" ;
+NoSign.  Sign   ::= ;
+YesSign. Sign   ::= "-" ;
+-- A table: on value k, branch k gets (x r). In ?[...] the last branch is the default: a value past
+-- the end goes there as (k (x r)). In ?=[...] there is no default: the value is always below the
+-- number of branches, and every branch gets (x r).
+TSwi.   Tree   ::= "?" Exact "[" [RefName] "]" "(" Tree Tree ")" ;
+HasDefault. Exact ::= ;
+NoDefault.  Exact ::= "=" ;
+
+separator nonempty RefName "" ;
+
+LvlNone. Level ::= ;
+LvlSome. Level ::= Integer ;
+
+-- Closed two-letter op alphabet with a leading `.` (avoids collisions with names).
+OpAD. Op ::= ".AD" ;
+OpSB. Op ::= ".SB" ;
+OpML. Op ::= ".ML" ;
+OpMH. Op ::= ".MH" ;
+OpDV. Op ::= ".DV" ;
+OpMD. Op ::= ".MD" ;
+OpAN. Op ::= ".AN" ;
+OpOR. Op ::= ".OR" ;
+OpXR. Op ::= ".XR" ;
+OpSL. Op ::= ".SL" ;
+OpSR. Op ::= ".SR" ;
+OpLT. Op ::= ".LT" ;
+OpEQ. Op ::= ".EQ" ;
+OpMN. Op ::= ".MN" ;
+OpMX. Op ::= ".MX" ;
+OpNW. Op ::= ".NW" ;
+OpLN. Op ::= ".LN" ;
+OpGT. Op ::= ".GT" ;
+OpST. Op ::= ".ST" ;
+OpPH. Op ::= ".PH" ;
+OpPP. Op ::= ".PP" ;
+OpUC. Op ::= ".UC" ;
+
+Stage0. Stage  ::= ;
+Stage1. Stage  ::= "'" ;
+
+token RefName '@' (letter | '_') (letter | digit | '_' | '.')* ;
+token ValLit  '#' ('-'? digit+ 'u'? | {"true"} | {"false"}) ;
+-- UTF-8 text. The hand parser accepts \\ \" \n \t and \u{hex}, and rejects a raw newline.
+token StrLit '"' ((char - ["\"\\"]) | '\\' char)* '"' ;
+token Name    (letter | '_') (letter | digit | '_' | '.')* ;
+
+comment "//" ;

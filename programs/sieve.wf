@@ -1,0 +1,21 @@
+// Count the primes below n with an Array of flags: 0 = maybe prime, 1 = composite.
+
+fn cross(a: Array, j: Nat, p: Nat, n: Nat) -> Array {
+    if j < n { cross(set(a, j, 1), j + p, p, n) } else { a }
+}
+
+fn sieve(shared a: Array, p: Nat, n: Nat, count: Nat) -> Nat {
+    if p < n {
+        if get(a, p) == 0 {
+            sieve(if p < 65536 { cross(a, p * p, p, n) } else { a }, p + 1, n, count + 1)
+        } else {
+            sieve(a, p + 1, n, count)
+        }
+    } else {
+        count
+    }
+}
+
+fn main() -> Nat {
+    sieve(array(1000), 2, 1000, 0)
+}

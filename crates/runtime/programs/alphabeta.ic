@@ -1,0 +1,209 @@
+@abMax [a b c d e] =
+  a ~ ?[@abMax.0 @abMax.n]((b (c d)) e)
+
+@abMax.m1.0 = ((a (* (* (* *)))) a)
+
+@abMax.m1.1 = (({1 a b} (c (d (e f)))) g)
+  c ~ $(.MX b h)
+  e ~ $(.CA #1u i)
+  d ~ ?[@abMin.0 @abMin.n]((i (h f)) j)
+  a ~ $(.MX j g)
+
+@abMax.0 = ((a (* *)) a)
+
+@abMax.n = (a ((b ({2 c d} {3 e {3 f g}})) h))
+  a ~ $(.SB #1u i)
+  i ~ {4 j k}
+  b ~ $(.CM #2u l)
+  l ~ {5 m n}
+  k ~ ?[@abMin.0 @abMin.n]((n (d g)) o)
+  o ~ {6 p q}
+  q ~ $(.LT f r)
+  r ~ ?=[@abMax.m1.0 @abMax.m1.1]((p (c (j (m e)))) h)
+
+@abMin [a b c d e] =
+  a ~ ?[@abMin.0 @abMin.n]((b (c d)) e)
+
+@abMin.m1.0 = ((a (* (* (* *)))) a)
+
+@abMin.m1.1 = (({7 a b} (c (d (e f)))) g)
+  c ~ $(.MN b h)
+  e ~ $(.CA #1u i)
+  d ~ ?[@abMax.0 @abMax.n]((i (f h)) j)
+  a ~ $(.MN j g)
+
+@abMin.0 = ((a (* *)) a)
+
+@abMin.n = (a ((b ({8 c {8 d e}} {9 f g})) h))
+  a ~ $(.SB #1u i)
+  i ~ {10 j k}
+  b ~ $(.CM #2u l)
+  l ~ {11 m n}
+  k ~ ?[@abMax.0 @abMax.n]((n (e g)) o)
+  o ~ {12 p q}
+  d ~ $(.LT q r)
+  r ~ ?=[@abMin.m1.0 @abMin.m1.1]((p (f (j (m c)))) h)
+
+@main [a] =
+  @abMax.c0_4_1_1_2_0_3_255 ~ (#0u a)
+
+@abMax.c0_4_1_1_2_0_3_255 = (* a)
+  #4u ~ ?[@abMax.c0_4_1_1_2_0_3_255.m1.0 @abMax.c0_4_1_1_2_0_3_255.m1.n](* a)
+
+@abMax.c0_4_1_1_2_0_3_255.m2.0 = ((a (* *)) a)
+
+@abMax.c0_4_1_1_2_0_3_255.m2.1 = (({13 a b} (c d)) e)
+  #0u ~ $(.MX b f)
+  d   ~ $(.CA #1u g)
+  c   ~ ?[@abMin.c3_255.0 @abMin.c3_255.n]((g f) h)
+  a   ~ $(.MX h e)
+
+@abMax.c0_4_1_1_2_0_3_255.m1.0 = (* #1u)
+
+@abMax.c0_4_1_1_2_0_3_255.m1.n = (* (* a))
+  #4u ~ $(.SB #1u b)
+  b   ~ {14 c d}
+  #1u ~ $(.CM #2u e)
+  e   ~ {15 f g}
+  d   ~ ?[@abMin.c2_0_3_255.0 @abMin.c2_0_3_255.n](g h)
+  h   ~ {16 i j}
+  j   ~ $(.LT #255u k)
+  k   ~ ?=[@abMax.c0_4_1_1_2_0_3_255.m2.0 @abMax.c0_4_1_1_2_0_3_255.m2.1]((i (c f)) a)
+
+@abMin.c2_0_3_255 [a b c] =
+  a ~ ?[@abMin.c2_0_3_255.0 @abMin.c2_0_3_255.n](b c)
+
+@abMin.c2_0_3_255.m1.0 = ((a (* *)) a)
+
+@abMin.c2_0_3_255.m1.1 = (({17 a b} (c d)) e)
+  #255u ~ $(.MN b f)
+  d     ~ $(.CA #1u g)
+  c     ~ ?[@abMax.c2_0.0 @abMax.c2_0.n]((g f) h)
+  a     ~ $(.MN h e)
+
+@abMin.c2_0_3_255.0 = (a a)
+
+@abMin.c2_0_3_255.n [a b c] =
+  a   ~ $(.SB #1u d)
+  d   ~ {18 e f}
+  b   ~ $(.CM #2u g)
+  g   ~ {19 h i}
+  f   ~ ?[@abMax.c2_0_3_255.0 @abMax.c2_0_3_255.n](i j)
+  j   ~ {20 k l}
+  #0u ~ $(.LT l m)
+  m   ~ ?=[@abMin.c2_0_3_255.m1.0 @abMin.c2_0_3_255.m1.1]((k (e h)) c)
+
+@abMin.c3_255 [a b c d] =
+  a ~ ?[@abMin.c3_255.0 @abMin.c3_255.n]((b c) d)
+
+@abMin.c3_255.m1.0 = ((a (* (* *))) a)
+
+@abMin.c3_255.m1.1 = (({21 a b} (c (d e))) f)
+  #255u ~ $(.MN b g)
+  d     ~ $(.CA #1u h)
+  c     ~ ?[@abMax.0 @abMax.n]((h (e g)) i)
+  a     ~ $(.MN i f)
+
+@abMin.c3_255.0 = ((a *) a)
+
+@abMin.c3_255.n = (a ((b {22 c {22 d e}}) f))
+  a ~ $(.SB #1u g)
+  g ~ {23 h i}
+  b ~ $(.CM #2u j)
+  j ~ {24 k l}
+  i ~ ?[@abMax.c3_255.0 @abMax.c3_255.n]((l e) m)
+  m ~ {25 n o}
+  d ~ $(.LT o p)
+  p ~ ?=[@abMin.c3_255.m1.0 @abMin.c3_255.m1.1]((n (h (k c))) f)
+
+@abMax.c2_0_3_255 [a b c] =
+  a ~ ?[@abMax.c2_0_3_255.0 @abMax.c2_0_3_255.n](b c)
+
+@abMax.c2_0_3_255.m1.0 = ((a (* *)) a)
+
+@abMax.c2_0_3_255.m1.1 = (({26 a b} (c d)) e)
+  #0u ~ $(.MX b f)
+  d   ~ $(.CA #1u g)
+  c   ~ ?[@abMin.c3_255.0 @abMin.c3_255.n]((g f) h)
+  a   ~ $(.MX h e)
+
+@abMax.c2_0_3_255.0 = (a a)
+
+@abMax.c2_0_3_255.n [a b c] =
+  a ~ $(.SB #1u d)
+  d ~ {27 e f}
+  b ~ $(.CM #2u g)
+  g ~ {28 h i}
+  f ~ ?[@abMin.c2_0_3_255.0 @abMin.c2_0_3_255.n](i j)
+  j ~ {29 k l}
+  l ~ $(.LT #255u m)
+  m ~ ?=[@abMax.c2_0_3_255.m1.0 @abMax.c2_0_3_255.m1.1]((k (e h)) c)
+
+@abMax.c2_0 [a b c d] =
+  a ~ ?[@abMax.c2_0.0 @abMax.c2_0.n]((b c) d)
+
+@abMax.c2_0.m1.0 = ((a (* (* *))) a)
+
+@abMax.c2_0.m1.1 = (({30 a b} (c (d e))) f)
+  #0u ~ $(.MX b g)
+  d   ~ $(.CA #1u h)
+  c   ~ ?[@abMin.0 @abMin.n]((h (g e)) i)
+  a   ~ $(.MX i f)
+
+@abMax.c2_0.0 = ((a *) a)
+
+@abMax.c2_0.n = (a ((b {31 c {31 d e}}) f))
+  a ~ $(.SB #1u g)
+  g ~ {32 h i}
+  b ~ $(.CM #2u j)
+  j ~ {33 k l}
+  i ~ ?[@abMin.c2_0.0 @abMin.c2_0.n]((l e) m)
+  m ~ {34 n o}
+  o ~ $(.LT d p)
+  p ~ ?=[@abMax.c2_0.m1.0 @abMax.c2_0.m1.1]((n (h (k c))) f)
+
+@abMax.c3_255 [a b c d] =
+  a ~ ?[@abMax.c3_255.0 @abMax.c3_255.n]((b c) d)
+
+@abMax.c3_255.m1.0 = ((a (* (* *))) a)
+
+@abMax.c3_255.m1.1 = (({35 a b} (c (d e))) f)
+  c ~ $(.MX b g)
+  e ~ $(.CA #1u h)
+  d ~ ?[@abMin.c3_255.0 @abMin.c3_255.n]((h g) i)
+  a ~ $(.MX i f)
+
+@abMax.c3_255.0 = ((a *) a)
+
+@abMax.c3_255.n = (a ((b {36 c d}) e))
+  a ~ $(.SB #1u f)
+  f ~ {37 g h}
+  b ~ $(.CM #2u i)
+  i ~ {38 j k}
+  h ~ ?[@abMin.c3_255.0 @abMin.c3_255.n]((k d) l)
+  l ~ {39 m n}
+  n ~ $(.LT #255u o)
+  o ~ ?=[@abMax.c3_255.m1.0 @abMax.c3_255.m1.1]((m (c (g j))) e)
+
+@abMin.c2_0 [a b c d] =
+  a ~ ?[@abMin.c2_0.0 @abMin.c2_0.n]((b c) d)
+
+@abMin.c2_0.m1.0 = ((a (* (* *))) a)
+
+@abMin.c2_0.m1.1 = (({40 a b} (c (d e))) f)
+  c ~ $(.MN b g)
+  e ~ $(.CA #1u h)
+  d ~ ?[@abMax.c2_0.0 @abMax.c2_0.n]((h g) i)
+  a ~ $(.MN i f)
+
+@abMin.c2_0.0 = ((a *) a)
+
+@abMin.c2_0.n = (a ((b {41 c d}) e))
+  a   ~ $(.SB #1u f)
+  f   ~ {42 g h}
+  b   ~ $(.CM #2u i)
+  i   ~ {43 j k}
+  h   ~ ?[@abMax.c2_0.0 @abMax.c2_0.n]((k d) l)
+  l   ~ {44 m n}
+  #0u ~ $(.LT n o)
+  o   ~ ?=[@abMin.c2_0.m1.0 @abMin.c2_0.m1.1]((m (c (g j))) e)

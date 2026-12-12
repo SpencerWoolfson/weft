@@ -1,0 +1,39 @@
+// N-queens (bitmask): same count as `nqueens-list.sexpr` for n = 1…32. Occupied columns and
+// diagonals are W32 bit masks (`cols`, `ld`, `rd`); rows fill bottom-up like the list version.
+// Bit helpers: see `programs/bitkit.sexpr` (`bit`, `bit-is-clear`, `bit-set`, …).
+
+fn bit(c: W32) -> W32 {
+    1w << c
+}
+
+fn safe(cols: W32, ld: W32, rd: W32, c: W32) -> Bool {
+    (cols | ld | rd) & bit(c) == 0w
+}
+
+fn place(n: W32, left: Nat, cols: W32, ld: W32, rd: W32) -> Nat {
+    match left {
+        0 => 1,
+        k => try(n, left - 1, cols, ld, rd, 0w),
+    }
+}
+
+fn try(n: W32, left: Nat, cols: W32, ld: W32, rd: W32, c: W32) -> Nat {
+    if c <u n {
+        (if safe(cols, ld, rd, c) {
+            let b = bit(c);
+            place(n, left, cols | b, (ld | b) << 1w, (rd | b) >>u 1w)
+        } else {
+            0
+        }) + try(n, left, cols, ld, rd, c +u 1w)
+    } else {
+        0
+    }
+}
+
+fn queens(n: Nat) -> Nat {
+    place(w32(n), n, 0w, 0w, 0w)
+}
+
+fn main() -> Nat {
+    queens(6)
+}

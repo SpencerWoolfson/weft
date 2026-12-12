@@ -1,0 +1,25 @@
+; Count n generated values into 1000 buckets, then report the largest bucket.
+
+(data List
+  (Nil)
+  (Cons Nat List))
+
+(def (next (x Nat)) Nat (% (+ x 389) 1000))
+
+(def (gen (n Nat) (seed Nat)) List
+  (match n
+    (0 Nil)
+    (k (let (s (next seed))
+         (Cons s (gen (- n 1) s))))))
+
+(def (bump (ω h Array) (i Nat)) Array (set h i (+ (get h i) 1)))
+
+(def (count (xs List) (h Array)) Array
+  (match xs
+    ((Nil) h)
+    ((Cons x rest) (count rest (bump h x)))))
+
+(def (largest (ω h Array) (i Nat) (best Nat)) Nat
+  (if (< i (len h)) (largest h (+ i 1) (max best (get h i))) best))
+
+(def (main) Nat (largest (count (gen 3000 7) (array 1000)) 0 0))

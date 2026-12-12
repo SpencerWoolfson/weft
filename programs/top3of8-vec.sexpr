@@ -1,0 +1,7 @@
+; B2 deferred `(top k v)`: same eight values as `top3of8.sexpr` / `sort8.sexpr`, but the
+; selection network is built after specialization from a vector (like `(sort v)`).
+; B3: dead mins are omitted mid-network. Not in Criterion / `emit_corpus`.
+
+(def (main) (Vec 3 Nat)
+  (let (v (vec 37 12 51 8 23 4 19 31))
+    (top 3 v)))

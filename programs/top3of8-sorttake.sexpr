@@ -1,0 +1,17 @@
+; C36 baseline: full `(sort v)` on the same eight values, then keep the three largest channels
+; (indices 5–7 of the sorted network — ascending on channels, largest at 7). Compare interactions
+; to `top3of8.sexpr` for “selection vs sort-then-take”.
+
+(def (take-top3 (v (Vec 8 Nat))) (Vec 3 Nat)
+  (let ((x7 s6) v)
+    (let ((x6 s5) s6)
+      (let ((x5 s4) s5)
+        (let ((x4 s3) s4)
+          (let ((x3 s2) s3)
+            (let ((x2 s1) s2)
+              (let ((x1 x0) s1)
+                (vec x2 x1 x0)))))))))
+
+(def (main) (Vec 3 Nat)
+  (let (v (vec 37 12 51 8 23 4 19 31))
+    (take-top3 (sort v))))

@@ -1,0 +1,28 @@
+@sumrange = ({1 a b} ({2 c d} e))
+  b ~ $(.CA #1 f)
+  f ~ $(.LT d g)
+  g ~ ?=[@sumrange.m1.0 @sumrange.m1.1]((a c) e)
+
+@sumrange.m2.0 = (* #0)
+
+@sumrange.m2.1 = (a a)
+
+@sumrange.m1.0 = (({3 a b} c) d)
+  b ~ $(.LT c e)
+  e ~ ?=[@sumrange.m2.0 @sumrange.m2.1](a d)
+
+@sumrange.m1.1 = (({4 a {4 b c}} {5 d e}) f)
+  e         ~ $(.SB b g)
+  g         ~ $(.SR #1 h)
+  c         ~ $(.CA h i)
+  i         ~ {6 j k}
+  @sumrange ~ (a (k l))
+  @sumrange ~ (j (d m))
+  l         ~ $(.CA m f)
+
+@sumpar [a b] =
+  @sumrange ~ (#0 (a c))
+  c         ~ $(.AN #16777215 b)
+
+@main [a] =
+  @sumpar ~ (#1000000 a)

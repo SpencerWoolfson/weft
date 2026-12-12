@@ -1,0 +1,13 @@
+// A2: sequential sum 0..(n-1), report mod 2^24. n=1000000 → 4908768.
+
+@main [out] =
+  #1000000u ~ ?[@done @step](#0u s)
+  s ~ $(.AN #16777215u out)
+
+@done = (acc acc)
+
+@step = (n (acc r))
+  n   ~ $(.SB #1u m)
+  m   ~ {m0 m1}
+  acc ~ $(.AD m0 acc2)
+  m1  ~ ?[@done @step](acc2 r)

@@ -1,0 +1,28 @@
+{
+  "name": "ic",
+  "displayName": "Interaction Combinators (.ic)",
+  "description": "Syntax highlighting for the interaction-net text format (.ic).",
+  "version": "0.1.0",
+  "publisher": "weft",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ic",
+        "aliases": ["Interaction Combinators", "ic"],
+        "extensions": [".ic"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ic",
+        "scopeName": "source.ic",
+        "path": "./syntaxes/ic.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+// C9 Mandelbrot: sum escape counts on a 16×16 grid (fixed-point W32, checksum oracle).
+//
+// Fixed point: Q22.10 — FRAC = 10, SCALE = 1024; compare |z|² to BOUND = 4·SCALE = 4096.
+// Viewport (real): x ∈ [-2.0, 0.5], y ∈ [-1.25, 1.25]; pixel (px, py) for px, py ∈ [0, 16).
+//   cr(px) = -2048 + 160·px,  ci(py) = -1280 + 160·py  (fixed units, signed `*s` / `+s`).
+// MAX_ITER = 64 per pixel. Rows split with divide-and-conquer for independent halves (R1).
+
+fn cr(px: Nat) -> W32 {
+    -2048w +s 160w *s w32(px)
+}
+
+fn ci(py: Nat) -> W32 {
+    -1280w +s 160w *s w32(py)
+}
+
+fn mandel(zr: W32, zi: W32, cr: W32, ci: W32, n: Nat, limit: Nat) -> Nat {
+    if n == limit {
+        limit
+    } else {
+        let zr2 = zr *s zr >>s 10w;
+        let zi2 = zi *s zi >>s 10w;
+        let mag2 = zr2 +s zi2;
+        if mag2 >s 4096w {
+            n
+        } else {
+            let zrzi = zr *s zi >>s 10w;
+            mandel(zr2 -s zi2 +s cr, zrzi +s zrzi +s ci, cr, ci, n + 1, limit)
+        }
+    }
+}
+
+fn escape(px: Nat, py: Nat) -> Nat {
+    mandel(0w, 0w, cr(px), ci(py), 0, 64)
+}
+
+fn sum_row(py: Nat, w: Nat, px: Nat) -> Nat {
+    if px == w {
+        0
+    } else {
+        escape(px, py) + sum_row(py, w, px + 1)
+    }
+}
+
+fn sum_rows(lo: Nat, hi: Nat, w: Nat) -> Nat {
+    if lo == hi {
+        0
+    } else if lo + 1 == hi {
+        sum_row(lo, w, 0)
+    } else {
+        let mid = (lo + hi) / 2;
+        sum_rows(lo, mid, w) + sum_rows(mid, hi, w)
+    }
+}
+
+fn main() -> Nat {
+    sum_rows(0, 16, 16)
+}

@@ -1,0 +1,11 @@
+[package]
+name = "elaborator"
+version = "0.0.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lang = { path = "../lang" }
+sexp = { path = "../sexp" }

@@ -1,0 +1,221 @@
+-- Weft's surface syntax: "Rust meets Lean" (work/surface-syntax.md).
+-- This LBNF grammar is the specification. The hand-written parser in src/parse.rs follows it rule
+-- for rule. Check it with `bnfc --check surface/grammar/Weft.cf`; for a conflict check, build
+-- BNFC's C parser with Homebrew's bison (CLAUDE.md, "Text format").
+--
+-- Example:
+--   fn head<n: Nat>(v: Vec<Nat, n + 1>) -> Nat {
+--       let (x, rest) = v;
+--       x
+--   }
+--
+-- Three things the hand-written parser does that LBNF can't state:
+--   1. A `W32` operator spelled with a mode letter (`-s`, `<u`, `+%`) is one token only when the
+--      letter touches the operator and no name character follows it: `a -s b` is signed subtract,
+--      `a - s` and `a -sum` are ordinary minus (work/surface-syntax.md §6, decision 6).
+--   2. `>>` closes two type argument lists in `Vec<Vec<Nat, 2>, 3>>`, as in Rust. BNFC's lexer
+--      reads it as a shift, so test files for the generated parser write `> >`.
+--   3. A match arm whose body is a block needs no comma after it, as in Rust. Saying so in LBNF
+--      would mean splitting every expression level in two (Rust's "expression without block").
+--   4. `Name {` starts a struct literal or a struct pattern only when `Name` is a struct; the
+--      parser reads every `struct` before any `fn`. Otherwise `match x { … }` and `if x { … }`
+--      would conflict with `x { … }` (work/struct.md §2b). In a pattern, `..` comes last.
+-- Comma-separated lists allow a trailing comma everywhere, as in Rust.
+
+entrypoints Module ;
+
+comment "//" ;
+
+-- Names start with a letter or `_`. `_` alone is the wildcard pattern, a keyword.
+token Name ((letter | '_') (letter | digit | '_')*) ;
+-- A W32 literal: digits then `w`, as in the core (`5w`). A negative one is `-` before it.
+token WordLit (digit+ 'w') ;
+
+MkModule. Module ::= [Item] ;
+separator Item "" ;
+
+---------------------------------------------------------------------------------------------------
+-- Items
+
+-- `fn f<n: Nat>(x: A, shared y: B) -> R { … }`. The result type is always written.
+IFn.    Item ::= "fn" Name Generics "(" Params ")" "->" Type Block ;
+-- `enum Shape { Circle(Nat), Rect(Nat, Nat), Empty }`.
+IEnum.  Item ::= "enum" Name Generics "{" Variants "}" ;
+-- `struct Person { name: String, age: Nat }`: one variant whose fields have names (work/struct.md).
+IStruct. Item ::= "struct" Name Generics "{" Fields "}" ;
+MkField. Field ::= Name ":" Type ;
+
+-- Implicit parameters, quantity 0: found by unification, never passed (§3). `<A>` with no type
+-- is a type parameter, which the checker doesn't support yet (§10.4, step 6).
+GNone.  Generics ::= ;
+GSome.  Generics ::= "<" Generics1 ">" ;
+GTyped. Generic ::= Name ":" Type ;
+GType.  Generic ::= Name ;
+
+MkParam. Param ::= Quantity Name ":" Type ;
+
+-- Quantities on the surface (§4, decision 4): `shared` is ω, `once` is 1, `erased` is 0. No word
+-- means the type's default.
+QDefault. Quantity ::= ;
+QShared.  Quantity ::= "shared" ;
+QOnce.    Quantity ::= "once" ;
+QErased.  Quantity ::= "erased" ;
+
+VNullary. Variant ::= Name ;
+VFields.  Variant ::= Name "(" Types1 ")" ;
+
+---------------------------------------------------------------------------------------------------
+-- Types. The same precedence as expressions, so `n + 1` means the same in both (§1).
+
+TArrow. Type  ::= Type1 "->" Type ;
+TPlus.  Type1 ::= Type1 "+" Type2 ;
+TName.  Type2 ::= Name ;
+TNum.   Type2 ::= Integer ;
+-- `Vec<Nat, n + 1>`. An argument containing `<` or `>` goes in parentheses (§0).
+TApp.   Type2 ::= Name "<" Types1 ">" ;
+-- A pair type `(A, B)`; `(A, B, C)` is `(A, (B, C))`.
+TTuple. Type2 ::= "(" Type "," Types1 ")" ;
+coercions Type 2 ;
+
+---------------------------------------------------------------------------------------------------
+-- Blocks: `let`s, then the value. No expression statements (§10.2): with no effects in the net,
+-- `e;` could only drop a value.
+
+MkBlock. Block ::= "{" [Let] Expr "}" ;
+terminator Let ";" ;
+MkLet.   Let   ::= "let" Quantity Pattern "=" Expr ;
+
+---------------------------------------------------------------------------------------------------
+-- Expressions, loosest first. Rust's precedence, with the pipe below `||`.
+
+-- `|x, y: Nat| e`: a closure, one `fn` per binder in the core.
+EClosure. Expr  ::= "|" Binders1 "|" Expr ;
+-- `xs |> f(a)` is `f(a, xs)`: the left side becomes the last argument. The right side is a call or
+-- a name (postfix level), so `x |> (a + b)` can't be written by mistake.
+EPipe.    Expr1 ::= Expr1 "|>" Expr12 ;
+EOr.      Expr2 ::= Expr2 "||" Expr3 ;
+EAnd.     Expr3 ::= Expr3 "&&" Expr4 ;
+-- Comparisons don't chain: `a < b < c` is an error, as in Rust.
+ECmp.     Expr4 ::= Expr5 CmpOp Expr5 ;
+EBitOr.   Expr5 ::= Expr5 "|" Expr6 ;
+EBitXor.  Expr6 ::= Expr6 "^" Expr7 ;
+EBitAnd.  Expr7 ::= Expr7 "&" Expr8 ;
+EShift.   Expr8 ::= Expr8 ShiftOp Expr9 ;
+EAdd.     Expr9 ::= Expr9 AddOp Expr10 ;
+EMul.     Expr10 ::= Expr10 MulOp Expr11 ;
+ENot.     Expr11 ::= "!" Expr11 ;
+ECall.    Expr12 ::= Expr12 "(" Exprs ")" ;
+coercions Expr 13 ;
+
+EName.    Expr13 ::= Name ;
+-- `head::<n = 3>(v)`: implicits given by name only (§3).
+ETurbo.   Expr13 ::= Name "::" "<" Named1 ">" ;
+ENat.     Expr13 ::= Integer ;
+EWord.    Expr13 ::= WordLit ;
+ENegWord. Expr13 ::= "-" WordLit ;
+EStr.     Expr13 ::= String ;
+ETrue.    Expr13 ::= "true" ;
+EFalse.   Expr13 ::= "false" ;
+-- `(a, b)` is a pair; `(a, b, c)` is `(a, (b, c))`.
+ETuple.   Expr13 ::= "(" Expr "," Exprs1 ")" ;
+-- `[a, b, c]` is a vector; vectors have at least one value.
+EVec.     Expr13 ::= "[" Exprs1 "]" ;
+EBlock.   Expr13 ::= Block ;
+EIf.      Expr13 ::= If ;
+EMatch.   Expr13 ::= "match" Expr "{" Arms "}" ;
+-- `Person { name: "ada", age }`: every field once, in any order; `age` alone is `age: age`.
+EStruct.  Expr13 ::= Name "{" Inits "}" ;
+IField.   Init ::= Name ":" Expr ;
+IShort.   Init ::= Name ;
+
+MkIf.     If   ::= "if" Expr Block "else" Else ;
+ElseBlock. Else ::= Block ;
+ElseIf.    Else ::= If ;
+
+MkNamed.  Named ::= Name "=" Type ;
+
+BName.    Binder ::= Name ;
+BTyped.   Binder ::= Name ":" Type ;
+
+MkArm.    Arm  ::= Pattern "=>" Expr ;
+
+-- Patterns nest freely; src/pattern.rs compiles them to the core's one-level matches.
+PWild.    Pattern ::= "_" ;
+PName.    Pattern ::= Name ;
+PNum.     Pattern ::= Integer ;
+PCtor.    Pattern ::= Name "(" Patterns1 ")" ;
+PTuple.   Pattern ::= "(" Pattern "," Patterns1 ")" ;
+-- `Person { name, age: a, .. }`: fields by name; `..` drops the fields not named.
+PStruct.  Pattern ::= Name "{" FieldPats "}" ;
+FPat.     FieldPat ::= Name ":" Pattern ;
+FShort.   FieldPat ::= Name ;
+FRest.    FieldPat ::= ".." ;
+
+OEq. CmpOp ::= "==" ;  ONe. CmpOp ::= "!=" ;
+OLt. CmpOp ::= "<" ;   OGt. CmpOp ::= ">" ;   OLe. CmpOp ::= "<=" ;  OGe. CmpOp ::= ">=" ;
+OLtU. CmpOp ::= "<u" ; OGtU. CmpOp ::= ">u" ; OLeU. CmpOp ::= "<=u" ; OGeU. CmpOp ::= ">=u" ;
+OLtS. CmpOp ::= "<s" ; OGtS. CmpOp ::= ">s" ; OLeS. CmpOp ::= "<=s" ; OGeS. CmpOp ::= ">=s" ;
+
+OShl. ShiftOp ::= "<<" ; OShr. ShiftOp ::= ">>" ; OShrU. ShiftOp ::= ">>u" ; OShrS. ShiftOp ::= ">>s" ;
+
+OAdd. AddOp ::= "+" ;  OAddU. AddOp ::= "+u" ; OAddS. AddOp ::= "+s" ; OAddW. AddOp ::= "+%" ;
+OSub. AddOp ::= "-" ;  OSubU. AddOp ::= "-u" ; OSubS. AddOp ::= "-s" ; OSubW. AddOp ::= "-%" ;
+
+OMul. MulOp ::= "*" ;  OMulU. MulOp ::= "*u" ; OMulS. MulOp ::= "*s" ; OMulW. MulOp ::= "*%" ;
+ODiv. MulOp ::= "/" ;  ODivU. MulOp ::= "/u" ; ODivS. MulOp ::= "/s" ;
+OMod. MulOp ::= "%" ;  OModU. MulOp ::= "%u" ; OModS. MulOp ::= "%s" ;
+
+---------------------------------------------------------------------------------------------------
+-- Comma lists with an optional trailing comma. `Xs` may be empty; `Xs1` has at least one.
+
+PsNil.  Params ::= ;
+PsOne.  Params ::= Param ;
+PsCons. Params ::= Param "," Params ;
+
+VsNil.  Variants ::= ;
+VsOne.  Variants ::= Variant ;
+VsCons. Variants ::= Variant "," Variants ;
+
+FsNil.  Fields ::= ;
+FsOne.  Fields ::= Field ;
+FsCons. Fields ::= Field "," Fields ;
+
+InNil.  Inits ::= ;
+InOne.  Inits ::= Init ;
+InCons. Inits ::= Init "," Inits ;
+
+FpNil.  FieldPats ::= ;
+FpOne.  FieldPats ::= FieldPat ;
+FpCons. FieldPats ::= FieldPat "," FieldPats ;
+
+AsNil.  Arms ::= ;
+AsOne.  Arms ::= Arm ;
+AsCons. Arms ::= Arm "," Arms ;
+
+EsNil.  Exprs ::= ;
+EsOne.  Exprs ::= Expr ;
+EsCons. Exprs ::= Expr "," Exprs ;
+
+Es1One.  Exprs1 ::= Expr ;
+Es1Last. Exprs1 ::= Expr "," ;
+Es1Cons. Exprs1 ::= Expr "," Exprs1 ;
+
+Gs1One.  Generics1 ::= Generic ;
+Gs1Last. Generics1 ::= Generic "," ;
+Gs1Cons. Generics1 ::= Generic "," Generics1 ;
+
+Ts1One.  Types1 ::= Type ;
+Ts1Last. Types1 ::= Type "," ;
+Ts1Cons. Types1 ::= Type "," Types1 ;
+
+Ns1One.  Named1 ::= Named ;
+Ns1Last. Named1 ::= Named "," ;
+Ns1Cons. Named1 ::= Named "," Named1 ;
+
+Bs1One.  Binders1 ::= Binder ;
+Bs1Last. Binders1 ::= Binder "," ;
+Bs1Cons. Binders1 ::= Binder "," Binders1 ;
+
+Ps1One.  Patterns1 ::= Pattern ;
+Ps1Last. Patterns1 ::= Pattern "," ;
+Ps1Cons. Patterns1 ::= Pattern "," Patterns1 ;

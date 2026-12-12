@@ -1,0 +1,33 @@
+; Higher-order functions: map and fold over a list, each sharing its function with ω.
+; Every function passed is a pointer: a definition, or a λ that captures nothing, which
+; lowering lifts into a definition. A closure would be rejected (`work/quantities.md`, step 4).
+; Sum of the squares of 1..10, plus the fourth powers of 1..3: 385 + 98 = 483.
+
+(data List
+  (Nil)
+  (Cons Nat List))
+
+(def (range (n Nat)) List
+  (match n
+    (0 Nil)
+    (k (Cons k (range (- k 1))))))
+
+(def (map (ω f (-> Nat Nat)) (xs List)) List
+  (match xs
+    ((Nil) Nil)
+    ((Cons x rest) (Cons (f x) (map f rest)))))
+
+(def (fold (ω f (-> Nat (-> Nat Nat))) (acc Nat) (xs List)) Nat
+  (match xs
+    ((Nil) acc)
+    ((Cons x rest) (fold f (f acc x) rest))))
+
+(def (twice (ω f (-> Nat Nat)) (x Nat)) Nat (f (f x)))
+
+(def (square (x Nat)) Nat (* x x))
+
+(def (add (a Nat) (b Nat)) Nat (+ a b))
+
+(def (main) Nat
+  (+ (fold add 0 (map square (range 10)))
+     (fold add 0 (map (fn (x Nat) (twice square x)) (range 3)))))

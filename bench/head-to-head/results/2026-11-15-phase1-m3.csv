@@ -1,0 +1,12 @@
+date,machine,program,system,mode,threads,n,answer,wall_s,interactions,ips_or_mips,wpi,peak_rss_bytes,repo_commit,tool_commit,notes
+2026-11-15,m3,bitonic,ours,release-bin,1,16,120,0.003254042,481,,,,c8829fe,,phase1; sortnet; checksum 120
+2026-11-15,m3,bitonic,hvm2,run-c,1,12,8386560,0.036594791,9480165,,,,c8829fe,hvm 2.0.22,phase1; HVM2 showcase depth 12; idiomatic
+2026-11-15,m3,tree-fold,ours,release-bin,1,16,676,0.053709084,1441775,,,,c8829fe,,phase1; Add-tree depth 16; 676
+2026-11-15,m3,tree-fold,hvm2,run-c,1,16,65536,0.011846250,2752485,,,,c8829fe,hvm 2.0.22,phase1; sum_tree depth 16; idiomatic
+2026-11-15,m3,tree-fold,bend2,native-bin,1,16,676,0.003156625,,,,,c8829fe,bend 2.0.40,phase1; same algorithm as ours; 676
+2026-11-15,m3,fib,ours,release-bin,1,27,196418,0.083783708,2860292,,,,c8829fe,,phase1; A1
+2026-11-15,m3,fib,hvm2,run-c,1,27,196418,0.022978417,7973916,,,,c8829fe,hvm 2.0.22,phase1; A1
+2026-11-15,m3,sum-seq,ours,release-bin,1,1000000,4908768,0.151399875,5000002,,,,c8829fe,,phase1; same-algorithm; mod 2^24
+2026-11-15,m3,sum-seq,hvm2,run-c,1,1000000,4908768,0.141900250,13000007,,,,c8829fe,hvm 2.0.22,phase1; same-algorithm
+2026-11-15,m3,sum-seq,bend2,native-bin,1,1000000,4908768,0.002890583,,,,,c8829fe,bend 2.0.40,phase1; same-algorithm; compile excluded
+2026-11-15,m3,sum-par,hvm2,run-c,1,1000000,4908768,0.158594958,59999963,,,,c8829fe,hvm 2.0.22,phase1; ours pending W32 emit; Bend affine mid gap

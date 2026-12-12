@@ -1,0 +1,25 @@
+; L2: tiny stack bytecode VM. Tape is an Array of Nat opcodes; stack is an Array (top at end).
+; Opcodes: 0 HALT, 1 PUSHI (next word), 2 ADD, 3 MUL, 4 DUP.
+; Question: does tight `match` dispatch on an Array tape work (interpreter-shaped Operate/Branch)?
+; Program: PUSHI 3; PUSHI 4; MUL; PUSHI 5; ADD; HALT → 3*4+5 = 17.
+
+(def (step (ω tape Array) (pc Nat) (st Array)) Nat
+  (match (get tape pc)
+    (0 (let ((x _) (pop st)) x))
+    (1 (step tape (+ pc 2) (push st (get tape (+ pc 1)))))
+    (2 (let ((a st1) (pop st))
+         (let ((b st2) (pop st1))
+           (step tape (+ pc 1) (push st2 (+ b a))))))
+    (3 (let ((a st1) (pop st))
+         (let ((b st2) (pop st1))
+           (step tape (+ pc 1) (push st2 (* b a))))))
+    (4 (let ((x st1) (pop st))
+         (step tape (+ pc 1) (push (push st1 x) x))))
+    (_ 0)))
+
+(def (tape) Array
+  ; words: 1 3 | 1 4 | 3 | 1 5 | 2 | 0
+  (push (push (push (push (push (push (push (push (push (array 0 0)
+    1) 3) 1) 4) 3) 1) 5) 2) 0))
+
+(def (main) Nat (step (tape) 0 (array 0 0)))

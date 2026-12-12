@@ -1,0 +1,7 @@
+; C36 top-3 selection network: `(top k e1 … en)` → sortnet `generate_top_k` (n = 8, k = 3:
+; elimination brackets, 18 comparators vs 19 for full sort on the same input as `sort8.sexpr`;
+; B1a removed an unverified 8-comp table that failed 0-1). Loser `min` wires are zero-use
+; in the result and get `ERA` at emit. Not in Criterion / `emit_corpus`.
+
+(def (main) (Vec 3 Nat)
+  (top 3 37 12 51 8 23 4 19 31))

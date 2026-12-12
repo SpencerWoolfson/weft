@@ -1,0 +1,23 @@
+// A3: tree-split sum of [lo, hi), u24 wrap. n=1000000 → 4908768.
+
+@main = a
+  & @range ~ (0 (1000000 a))
+
+@range = ({lo0 lo1} ({hi0 hi1} r))
+  & hi0 ~ $([-] $(lo0 span))
+  & @onspan ~ (span (lo1 (hi1 r)))
+
+@onspan = (?((@empty @pos) x) x)
+@pos = (?((@one @many) x) x)
+
+@empty = (* (* 0))
+@one = (lo (* lo))
+
+@many = (* ({{lo0 lo1} lo2} ({hi0 hi1} r)))
+  & hi0 ~ $([-] $(lo0 span))
+  & span ~ $([>>] $(1 half))
+  & lo1 ~ $([+] $(half mid))
+  & {mid0 mid1} ~ mid
+  &! @range ~ (lo2 (mid0 a))
+  &! @range ~ (mid1 (hi1 b))
+  & a ~ $([+] $(b r))

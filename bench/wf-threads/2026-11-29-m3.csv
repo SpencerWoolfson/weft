@@ -1,0 +1,13 @@
+# base Apple M3 (4 performance + 4 efficiency cores), release build, best of 5, ms, compiling excluded.
+# 1 thread = single-threaded runtime. histogram and minimax at --nodes 16777216 (they overflow 2^20), the rest at the default 2^20.
+program,interactions,t1_ms,t2_ms,t4_ms,t8_ms,answers_agree
+fib,12116414,467.24,277.32,163.13,112.79,yes
+mandelbrot,3379265,147.27,88.64,45.01,31.23,yes
+nqueens,12193213,537.61,520.87,159.28,109.18,yes
+nqueens-list,8880021,303.08,224.97,118.08,84.97,yes
+minimax,14680054,717.85,465.35,234.25,194.07,yes
+tictactoe,66329605,2780,3220,1280,812.3,yes
+collatz,50506118,2450,1480,751.1,833.26,yes
+msort,18435180,1140,1230,484.99,1190,yes
+histogram,5114016,249.67,287.32,283.92,261.34,yes
+sieve,33787320,1360,1670,1650,1640,yes

@@ -1,0 +1,11 @@
+; A3: tree-split sum of 0..(n-1) mod 2^24.
+
+(def (sumrange (lo W32) (hi W32)) W32
+  (if (<u (+u lo 1w) hi)
+      (let (mid (+u lo (>>u (-u hi lo) 1w)))
+        (+u (sumrange lo mid) (sumrange mid hi)))
+      (if (<u lo hi) lo 0w)))
+
+(def (sumpar (n W32)) W32 (& (sumrange 0w n) 16777215w))
+
+(def (main) W32 (sumpar 1000000w))

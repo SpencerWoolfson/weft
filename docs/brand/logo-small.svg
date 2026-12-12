@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" >
+<title>Weft</title>
+<desc>The Weft logo: a geometric W in a square plate with crop marks. The W's two bottom points are interaction-net nodes, and a bracket beneath joins their principal ports.</desc>
+<style>.wire { stroke: #1f2328; } .fill { fill: #1f2328; } .text { fill: #1f2328; } @media (prefers-color-scheme: dark) { .wire { stroke: #e6edf3; } .fill { fill: #e6edf3; } .text { fill: #e6edf3; } }</style>
+<rect class="wire" x="2" y="2" width="28" height="28" rx="1.5" fill="none" stroke-width="2.4"/><g transform="translate(5.799999999999999 5.619999999999999) scale(0.085)"><clipPath id="cut-s"><rect x="-200" y="36" width="640" height="1000"/></clipPath><g clip-path="url(#cut-s)"><path class="wire" d="M14 6 L72 192 L120 84 L168 192 L226 6" fill="none" stroke-width="24" stroke-linejoin="miter" stroke-miterlimit="10"/></g><path class="fill" d="M50 124 L94 124 L72 192 Z M146 124 L190 124 L168 192 Z"/><path class="wire" d="M72 190 V218 H168 V190" fill="none" stroke-width="14" stroke-linejoin="miter"/></g>
+</svg>

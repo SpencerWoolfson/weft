@@ -1,0 +1,81 @@
+@cross = (a ({1 b c} (d ({2 e f} g))))
+  c ~ $(.LT f h)
+  h ~ ?=[@cross.m1.0 @cross.m1.1]((a (b (d e))) g)
+
+@cross.m1.0 = ((a (* (* *))) a)
+
+@cross.m1.1 = ((a ({3 b c} ({4 d e} f))) g)
+  c      ~ $(.ST #1u (a h))
+  b      ~ $(.CA e i)
+  @cross ~ (h (i (d (f g))))
+
+@sieve = (a ({5 b c} ({6 d e} (f g))))
+  c ~ $(.LT e h)
+  h ~ ?=[@sieve.m1.0 @sieve.m1.1]((f (a (b d))) g)
+
+@sieve.m3.0 = ((a (* *)) a)
+
+@sieve.m3.1 = ((a ({7 b {7 c d}} e)) f)
+  d      ~ $(.CM c g)
+  @cross ~ (a (g (b (e f))))
+
+@sieve.m2.0 = ((a (b (c d))) e)
+  b      ~ $(.CA #1u f)
+  @sieve ~ (a (f (c (d e))))
+
+@sieve.m2.1 = ((a ({8 b {8 c d}} ({9 e f} g))) h)
+  d      ~ $(.LT #65536u i)
+  i      ~ ?=[@sieve.m3.0 @sieve.m3.1]((a (c f)) j)
+  b      ~ $(.CA #1u k)
+  g      ~ $(.CA #1u l)
+  @sieve ~ (j (k (e (l h))))
+
+@sieve.m1.0 = ((a (* (* *))) a)
+
+@sieve.m1.1 = ((a ({10 b c} ({11 d e} f))) g)
+  c ~ $(.GT e h)
+  h ~ $(.EQ #0u i)
+  i ~ ?=[@sieve.m2.0 @sieve.m2.1]((b (d (f a))) g)
+
+@main [a] =
+  #1000u         ~ $(.NW #0u b)
+  @sieve.c2_1000 ~ (b (#2u (#0u a)))
+
+@sieve.c2_1000 = (a ({12 b c} (d e)))
+  c ~ $(.LT #1000u f)
+  f ~ ?=[@sieve.c2_1000.m1.0 @sieve.c2_1000.m1.1]((d (a b)) e)
+
+@sieve.c2_1000.m3.0 = ((a *) a)
+
+@sieve.c2_1000.m3.1 = ((a {13 b {13 c d}}) e)
+  d              ~ $(.CM c f)
+  @cross.c3_1000 ~ (a (f (b e)))
+
+@sieve.c2_1000.m2.0 = ((a (b c)) d)
+  b              ~ $(.CA #1u e)
+  @sieve.c2_1000 ~ (a (e (c d)))
+
+@sieve.c2_1000.m2.1 = ((a ({14 b {14 c d}} e)) f)
+  d              ~ $(.LT #65536u g)
+  g              ~ ?=[@sieve.c2_1000.m3.0 @sieve.c2_1000.m3.1]((a c) h)
+  b              ~ $(.CA #1u i)
+  e              ~ $(.CA #1u j)
+  @sieve.c2_1000 ~ (h (i (j f)))
+
+@sieve.c2_1000.m1.0 = ((a (* *)) a)
+
+@sieve.c2_1000.m1.1 = ((a ({15 b c} {16 d e})) f)
+  c ~ $(.GT e g)
+  g ~ $(.EQ #0u h)
+  h ~ ?=[@sieve.c2_1000.m2.0 @sieve.c2_1000.m2.1]((b (d a)) f)
+
+@cross.c3_1000 = (a ({17 b c} (d e)))
+  c ~ $(.LT #1000u f)
+  f ~ ?=[@cross.c3_1000.m1.0 @cross.c3_1000.m1.1]((a (b d)) e)
+
+@cross.c3_1000.m1.0 = ((a (* *)) a)
+
+@cross.c3_1000.m1.1 = ((a ({18 b c} {19 d e})) f)
+  c              ~ $(.ST #1u (a g))
+  b              ~ $(.CA e h)
+  @cross.c3_1000 ~ (g (h (d f)))

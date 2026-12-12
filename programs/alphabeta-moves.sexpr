@@ -1,0 +1,35 @@
+; Alpha-beta with a List of move offsets applied at the root, then demand-driven search.
+
+(data List
+  (Nil)
+  (Cons Nat List))
+
+(def (abMax (depth Nat) (pos Nat) (alpha Nat) (beta Nat)) Nat
+  (match depth
+    (0 pos)
+    (d (let ((d1 (- depth 1)) (p2 (* pos 2)))
+         (let (v1 (abMin d1 p2 alpha beta))
+           (if (< v1 beta)
+               (let ((a1 (max alpha v1)) (v2 (abMin d1 (+ p2 1) a1 beta)))
+                 (max v1 v2))
+               v1))))))
+
+(def (abMin (depth Nat) (pos Nat) (alpha Nat) (beta Nat)) Nat
+  (match depth
+    (0 pos)
+    (d (let ((d1 (- depth 1)) (p2 (* pos 2)))
+         (let (v1 (abMax d1 p2 alpha beta))
+           (if (< alpha v1)
+               (let ((b1 (min beta v1)) (v2 (abMax d1 (+ p2 1) alpha b1)))
+                 (min v1 v2))
+               v1))))))
+
+(def (shift (pos Nat) (moves List)) Nat
+  (match moves
+    ((Nil) pos)
+    ((Cons m rest) (shift (+ pos m) rest))))
+
+(def (play (moves List) (depth Nat) (pos Nat)) Nat
+  (abMax depth (shift pos moves) 0 255))
+
+(def (main) Nat (play (Cons 0 (Cons 1 Nil)) 3 1))

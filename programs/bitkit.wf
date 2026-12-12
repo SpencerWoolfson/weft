@@ -1,0 +1,152 @@
+// Shared W32 bitboard / mask helpers for search engines (Phase A1).
+//
+// There is no module include in the language yet — reuse by copying the `(def …)` block
+// below into a new program, or keep this file as the reference API. Sources this kit
+// consolidates:
+//   `nqueens.sexpr`     — column / diagonal masks (`bit`, test with `&`, set with `|`)
+//   `tictactoe.sexpr`   — square occupancy (`sqbit`, empty mask in a fixed domain)
+//   `sudoku.sexpr`      — digit flags, square occupancy, packed row/col/box nibbles
+//
+// W32 carries at most 32 bits. Shidoku (G13, `sudoku.sexpr`) fits: four 4-bit nibbles per
+// constraint word (rows / cols / boxes) plus a 16-bit `filled` mask — three W32s + occupancy.
+//
+// 9×9 cliff (documented here; no full 9×9 solver in the corpus):
+//   - 81 cells → `filled` needs 81 bits (ceil 81/32 = 3 W32s), not one mask.
+//   - `nibble-at` / `nibble-set` use 4-bit lanes; at most 8 lanes × 4 = 32 bits per pack.
+//     Nine rows (or cols / boxes) in one pack would be 9×4 = 36 bits — does not fit one W32.
+//   - Digit domains 1..9 are 9 bits per row/col/box unit (`low-mask 9` or nine `digit-bit`s);
+//     one W32 holds one unit’s mask, but packing nine units per dimension is 9×9 = 81 bits
+//     per constraint family unless you keep nine separate W32 parameters (27 words + `filled`).
+//   - Next steps (pick one; no W64 port or net layout change in this plan):
+//       • thread several W32s with `mw3-*` below for occupancy and large bitsets;
+//       • one W32 per row/col/box line (same backtrack shape as Shidoku, more parameters);
+//       • future `Array W32` / handles (runtime §9) when hot paths need fewer arguments.
+//   - Full 9×9 Sudoku remains out of scope for Phase A2 — only the cliff and partial helpers.
+//
+// --- copy from here ---
+
+fn bit_at(i: Nat) -> W32 {
+    1w << w32(i)
+}
+
+// Same as `bit-at`; matches `tictactoe.sexpr` / `sudoku.sexpr` spelling.
+fn sqbit(i: Nat) -> W32 {
+    bit_at(i)
+}
+
+// `nqueens.sexpr` uses `(bit c)` with `c : W32` — equivalent to `(<< 1w c)`.
+fn bit(c: W32) -> W32 {
+    1w << c
+}
+
+// Digit 1..n as bit (d-1); Shidoku uses d in 1..4.
+fn digit_bit(d: Nat) -> W32 {
+    bit_at(d - 1)
+}
+
+fn bit_is_set(m: W32, i: Nat) -> Bool {
+    m & bit_at(i) != 0w
+}
+
+fn bit_is_clear(m: W32, i: Nat) -> Bool {
+    m & bit_at(i) == 0w
+}
+
+fn bit_set(m: W32, i: Nat) -> W32 {
+    m | bit_at(i)
+}
+
+fn bit_clear(m: W32, i: Nat) -> W32 {
+    m & (m ^ bit_at(i))
+}
+
+// Lowest `bits` bits all 1 (e.g. `(low-mask 9)` → 511w for tic-tac-toe).
+fn low_mask(bits: Nat) -> W32 {
+    (1w << w32(bits)) -u 1w
+}
+
+// Occupied = x|o; free squares = domain minus occupied (tic-tac-toe `empty`).
+fn free_in_domain(occ: W32, dom: W32) -> W32 {
+    dom & (dom ^ occ)
+}
+
+// Four-bit lanes in one W32 (Shidoku row/col/box constraint packs).
+fn nibble_at(pack: W32, i: Nat) -> W32 {
+    pack >>u w32(i) *u 4w & 15w
+}
+
+// ORs `bits` into lane `i` (caller ensures lane was clear or overwrite is intended).
+fn nibble_set(pack: W32, i: Nat, bits: W32) -> W32 {
+    pack | bits << w32(i) *u 4w
+}
+
+// Max 4-bit lanes in a single W32 (Shidoku uses 4 of 8). Nine lanes need another pack or
+// a different encoding — see 9×9 cliff in the header.
+fn nibble_lanes_per_w32() -> Nat {
+    8
+}
+
+// --- multi-word bit index (stubs for >32 bits; A2) ---
+// Word `k` holds global bits [32*k .. 32*k+31]. Bit order is little-endian across words.
+
+fn mw_word_of(i: Nat) -> Nat {
+    i / 32
+}
+
+fn mw_bit_in_word(i: Nat) -> Nat {
+    i % 32
+}
+
+// 81-bit occupancy / bitset in three W32s (e.g. 9×9 `filled`). Indices ≥ 81 are clear.
+fn mw3_bit_is_set(w0: W32, w1: W32, w2: W32, i: Nat) -> Bool {
+    if i < 32 {
+        bit_is_set(w0, i)
+    } else if i < 64 {
+        bit_is_set(w1, i - 32)
+    } else if i < 81 {
+        bit_is_set(w2, i - 64)
+    } else {
+        false
+    }
+}
+
+// Sets global bit `i`; returns `(Pair w0' (Pair w1' w2'))`. Row/col/box packs for 9×9 are
+// UNFINISHED — use nine W32 line masks or more `mw3-*` words, not Shidoku’s three packs.
+fn mw3_bit_set(w0: W32, w1: W32, w2: W32, i: Nat) -> (W32, W32, W32) {
+    if i < 32 {
+        (bit_set(w0, i), w1, w2)
+    } else if i < 64 {
+        (w0, bit_set(w1, i - 32), w2)
+    } else if i < 81 {
+        (w0, w1, bit_set(w2, i - 64))
+    } else {
+        (w0, w1, w2)
+    }
+}
+
+// Linear scan: smallest index ≥ `from` with a set bit, or `limit` if none.
+// Engines often iterate indices directly (ttt `sq`, sudoku `sq`, queens column `c`)
+// instead; use this when you already hold a candidate mask.
+fn scan_next_set(m: W32, from: Nat, limit: Nat) -> Nat {
+    if from == limit {
+        limit
+    } else if bit_is_set(m, from) {
+        from
+    } else {
+        scan_next_set(m, from + 1, limit)
+    }
+}
+
+// --- copy to here ---
+// Compile oracle: exercises test / set / clear / nibble / scan (not a Criterion program).
+// Nullary `(kit-smoke)` — gap-closing C1.
+fn kit_smoke() -> Nat {
+    let m0 = bit_set(bit_set(0w, 1), 5);
+    let m1 = bit_clear(m0, 1);
+    let pack = nibble_set(nibble_set(0w, 0, 3w), 2, 12w);
+    (if bit_is_set(m1, 5) { 10 } else { 0 }) + (if bit_is_clear(m1, 1) { 1 } else { 0 }) + ((if nibble_at(pack, 2) == 12w { 100 } else { 0 }) + scan_next_set(m1, 0, 32))
+}
+
+fn main() -> Nat {
+    kit_smoke()
+}

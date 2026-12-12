@@ -1,0 +1,32 @@
+// Collatz stopping times over a range: map each n to its step count, reduce with a binary split
+// so sibling halves are independent (R1). Checked `*` on `3n + 1` (C22).
+
+fn stopping(n: Nat) -> Nat {
+    collatz(n, 0)
+}
+
+fn collatz(n: Nat, steps: Nat) -> Nat {
+    if n == 1 {
+        steps
+    } else if n % 2 == 0 {
+        collatz(n / 2, steps + 1)
+    } else {
+        collatz(3 * n + 1, steps + 1)
+    }
+}
+
+// Sum stopping times for n in [lo, hi) via divide-and-conquer (embarrassingly parallel halves).
+fn sum_range(lo: Nat, hi: Nat) -> Nat {
+    if lo == hi {
+        0
+    } else if lo + 1 == hi {
+        stopping(lo)
+    } else {
+        let mid = (lo + hi) / 2;
+        sum_range(lo, mid) + sum_range(mid, hi)
+    }
+}
+
+fn main() -> Nat {
+    sum_range(1, 512)
+}

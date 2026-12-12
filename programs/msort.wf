@@ -1,0 +1,72 @@
+// Merge sort a List of n generated values; check is the sum of (i + 1) * x over the sorted list,
+// mod 1000000007. `+` and `*` are checked, so the sum is kept below 2^32 as it goes.
+
+enum List {
+    Nil,
+    Cons(Nat, List),
+}
+
+fn next(x: Nat) -> Nat {
+    (x + 389) % 1000
+}
+
+fn gen(n: Nat, seed: Nat) -> List {
+    match n {
+        0 => Nil,
+        k => {
+            let s = next(seed);
+            Cons(s, gen(n - 1, s))
+        },
+    }
+}
+
+fn split(xs: List) -> (List, List) {
+    match xs {
+        Nil => (Nil, Nil),
+        Cons(a, rest) => match rest {
+            Nil => (Cons(a, Nil), Nil),
+            Cons(b, more) => {
+                let (l, r) = split(more);
+                (Cons(a, l), Cons(b, r))
+            },
+        },
+    }
+}
+
+fn merge(xs: List, ys: List) -> List {
+    match xs {
+        Nil => ys,
+        Cons(a, as) => match ys {
+            Nil => Cons(a, as),
+            Cons(b, bs) => if b < a {
+                Cons(b, merge(Cons(a, as), bs))
+            } else {
+                Cons(a, merge(as, Cons(b, bs)))
+            },
+        },
+    }
+}
+
+fn msort(xs: List) -> List {
+    match xs {
+        Nil => Nil,
+        Cons(a, rest) => match rest {
+            Nil => Cons(a, Nil),
+            Cons(b, more) => {
+                let (l, r) = split(Cons(a, Cons(b, more)));
+                merge(msort(l), msort(r))
+            },
+        },
+    }
+}
+
+fn check(xs: List, i: Nat) -> Nat {
+    match xs {
+        Nil => 0,
+        Cons(a, rest) => (i * a + check(rest, i + 1)) % 1000000007,
+    }
+}
+
+fn main() -> Nat {
+    check(msort(gen(1000, 7)), 1)
+}

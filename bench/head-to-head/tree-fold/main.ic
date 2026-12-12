@@ -1,0 +1,34 @@
+@build [a b c] =
+  a ~ ?[@build.0 @build.n](b c)
+
+@build.0 = (a (#0u b))
+  a ~ $(.MD #10u b)
+
+@build.n = (a ({1 b c} (#1u (d e))))
+  a ~ $(.SB #1u f)
+  f ~ {2 g h}
+  c ~ $(.CM #31u i)
+  i ~ $(.CA #7u j)
+  j ~ $(.MD #1000u k)
+  h ~ ?[@build.0 @build.n](k d)
+  b ~ $(.CM #17u l)
+  l ~ $(.CA #3u m)
+  m ~ $(.MD #1000u n)
+  g ~ ?[@build.0 @build.n](n e)
+
+@fold [a b] =
+  a ~ (c d)
+  c ~ ?=[@fold.m1.0 @fold.m1.1](d b)
+
+@fold.m1.0 = (a a)
+
+@fold.m1.1 [a b] =
+  a     ~ (c d)
+  @fold ~ (c e)
+  @fold ~ (d f)
+  e     ~ $(.CA f g)
+  g     ~ $(.MD #1000u b)
+
+@main [a] =
+  #16u  ~ ?[@build.0 @build.n](#1u b)
+  @fold ~ (b a)

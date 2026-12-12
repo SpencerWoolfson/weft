@@ -1,0 +1,140 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Interaction Combinators",
+  "scopeName": "source.ic",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#ope" },
+    { "include": "#swi" },
+    { "include": "#ref" },
+    { "include": "#value" },
+    { "include": "#string" },
+    { "include": "#era" },
+    { "include": "#redex" },
+    { "include": "#dup" },
+    { "include": "#ports" },
+    { "include": "#name" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-slash.ic",
+      "match": "//.*$"
+    },
+    "ref": {
+      "name": "entity.name.function.ic",
+      "match": "@[A-Za-z_][A-Za-z0-9_.]*"
+    },
+    "value": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.ic",
+          "match": "#(?:true|false)\\b"
+        },
+        {
+          "name": "constant.numeric.ic",
+          "match": "#-?[0-9]+u?"
+        }
+      ]
+    },
+    "string": {
+      "name": "string.quoted.double.ic",
+      "match": "\"(?:\\\\.|[^\"\\\\])*\""
+    },
+    "era": {
+      "name": "constant.language.era.ic",
+      "match": "\\*"
+    },
+    "redex": {
+      "name": "keyword.operator.redex.ic",
+      "match": "~|&"
+    },
+    "op": {
+      "name": "support.function.op.ic",
+      "match": "-?\\.(?:AD|SB|ML|MH|DV|MD|AN|OR|XR|SL|SR|LT|EQ|MN|MX|CA|CM|CV|SW|NW|LN|GT|ST|PH|PP|UC)'?"
+    },
+    "ope": {
+      "name": "meta.ope.ic",
+      "begin": "(\\$)(\\()",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.ope.ic" },
+        "2": { "name": "punctuation.section.ope.begin.ic" }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.ope.end.ic" }
+      },
+      "patterns": [
+        { "include": "#op" },
+        { "include": "#comment" },
+        { "include": "#ref" },
+        { "include": "#value" },
+        { "include": "#string" },
+        { "include": "#era" },
+        { "include": "#swi" },
+        { "include": "#dup" },
+        { "include": "#ope" },
+        { "include": "#name" }
+      ]
+    },
+    "swi": {
+      "name": "meta.swi.ic",
+      "begin": "(\\?)(\\[)",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.swi.ic" },
+        "2": { "name": "punctuation.section.swi.begin.ic" }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.swi.end.ic" }
+      },
+      "patterns": [
+        { "include": "#ref" },
+        { "include": "#comment" }
+      ]
+    },
+    "dup": {
+      "name": "meta.dup.ic",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.dup.begin.ic" }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.dup.end.ic" }
+      },
+      "patterns": [
+        {
+          "name": "constant.numeric.level.ic",
+          "match": "\\b[0-9]+\\b"
+        },
+        { "include": "#comment" },
+        { "include": "#ref" },
+        { "include": "#value" },
+        { "include": "#era" },
+        { "include": "#ope" },
+        { "include": "#swi" },
+        { "include": "#dup" },
+        { "include": "#name" }
+      ]
+    },
+    "ports": {
+      "name": "meta.ports.ic",
+      "begin": "\\[",
+      "beginCaptures": {
+        "0": { "name": "punctuation.section.ports.begin.ic" }
+      },
+      "end": "\\]",
+      "endCaptures": {
+        "0": { "name": "punctuation.section.ports.end.ic" }
+      },
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#name" }
+      ]
+    },
+    "name": {
+      "name": "variable.other.ic",
+      "match": "[A-Za-z_][A-Za-z0-9_.]*"
+    }
+  }
+}

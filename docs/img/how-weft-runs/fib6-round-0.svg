@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="335" height="296" viewBox="0 0 335 296">
+<style>
+  .bg { fill: #ffffff; }
+  .wire { stroke: #8a8f98; stroke-width: 1.4; fill: none; }
+  .arc { stroke: #e8590c; stroke-width: 2.6; fill: none; }
+  .rule { fill: #e8590c; font-weight: 600; }
+  .t { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; fill: #1f2328; }
+  .title { font-family: -apple-system, system-ui, sans-serif; font-size: 14px; fill: #1f2328; }
+  .sub { font-family: -apple-system, system-ui, sans-serif; font-size: 12px; fill: #656d76; }
+  .con { fill: #dbeafe; stroke: #2563eb; }
+  .dup { fill: #fce7f3; stroke: #db2777; }
+  .ctor { fill: #ede9fe; stroke: #7c3aed; }
+  .op { fill: #fef3c7; stroke: #d97706; }
+  .switch { fill: #dcfce7; stroke: #16a34a; }
+  .num { fill: #f6f8fa; stroke: #57606a; }
+  .ref { fill: #f6f8fa; stroke: #0969da; }
+  .erase { fill: #57606a; }
+  .root { fill: #1f2328; }
+  .active { stroke-width: 2.6; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #0d1117; }
+    .wire { stroke: #6e7681; }
+    .t, .title { fill: #e6edf3; }
+    .sub { fill: #8d96a0; }
+    .con { fill: #172554; stroke: #60a5fa; }
+    .dup { fill: #500724; stroke: #f472b6; }
+    .ctor { fill: #2e1065; stroke: #a78bfa; }
+    .op { fill: #451a03; stroke: #fbbf24; }
+    .switch { fill: #052e16; stroke: #4ade80; }
+    .num, .ref { fill: #161b22; stroke: #8d96a0; }
+    .erase { fill: #8d96a0; }
+    .root { fill: #e6edf3; }
+  }</style>
+<rect class="bg" width="100%" height="100%"/>
+<text class="title" x="24" y="22">fib(6)</text>
+<text class="sub" x="24" y="40">round 0 of 26 · 1 interaction fires · 1 node</text>
+<line class="wire" x1="254.03999999999996" y1="150" x2="245.64" y2="184"/>
+<path class="wire" d="M274.03999999999996,150 C274.03999999999996,220.45333333333332 55.32,204.45333333333332 55.32,134"/>
+<path class="arc" d="M169.64,120 C169.64,82.2 264.03999999999996,82.2 264.03999999999996,120"/>
+<text class="t rule" x="216.83999999999997" y="84.2" text-anchor="middle">branch</text>
+<text class="t" x="55.32" y="122" text-anchor="middle">result</text>
+<circle class="root" cx="55.32" cy="134" r="3"/>
+<rect class="num active" x="156.64" y="120" width="26" height="20" rx="10"/>
+<text class="t" x="169.64" y="134" text-anchor="middle">6</text>
+<path class="switch active" d="M264.03999999999996,120 L281.03999999999996,150 L247.03999999999996,150 Z"/>
+<text class="t" x="264.03999999999996" y="143" text-anchor="middle">?</text>
+<circle class="erase" cx="245.64" cy="190" r="6"/>
+</svg>

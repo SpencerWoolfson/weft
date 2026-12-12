@@ -1,0 +1,177 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Weft",
+  "scopeName": "source.weft",
+  "comment": "Follows crates/surface/grammar/Weft.cf and the lexer, crates/surface/src/lex.rs: keep the keywords and operators here in step with them.",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#item" },
+    { "include": "#keyword" },
+    { "include": "#number" },
+    { "include": "#turbofish" },
+    { "include": "#operator" },
+    { "include": "#type" },
+    { "include": "#call" },
+    { "include": "#name" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-slash.weft",
+      "match": "//.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.weft",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.weft",
+          "match": "\\\\(?:[nt\"\\\\]|u\\{[0-9A-Fa-f]{1,6}\\})"
+        }
+      ]
+    },
+    "item": {
+      "patterns": [
+        {
+          "comment": "`fn name`: the name of a definition.",
+          "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.function.weft" },
+            "2": { "name": "entity.name.function.weft" }
+          }
+        },
+        {
+          "comment": "`enum Name` and `struct Name`: the name of a data type.",
+          "match": "\\b(enum|struct)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.type.weft" },
+            "2": { "name": "entity.name.type.weft" }
+          }
+        }
+      ]
+    },
+    "keyword": {
+      "patterns": [
+        {
+          "name": "keyword.control.weft",
+          "match": "\\b(?:match|if|else)\\b"
+        },
+        {
+          "name": "keyword.declaration.weft",
+          "match": "\\b(?:fn|enum|struct|let)\\b"
+        },
+        {
+          "comment": "Quantities: shared is ω, once is 1, erased is 0.",
+          "name": "storage.modifier.quantity.weft",
+          "match": "\\b(?:shared|once|erased)\\b"
+        },
+        {
+          "name": "constant.language.boolean.weft",
+          "match": "\\b(?:true|false)\\b"
+        },
+        {
+          "comment": "`_` alone is the wildcard pattern.",
+          "name": "variable.language.wildcard.weft",
+          "match": "\\b_\\b"
+        }
+      ]
+    },
+    "number": {
+      "patterns": [
+        {
+          "comment": "A W32 literal: digits then `w`.",
+          "name": "constant.numeric.word.weft",
+          "match": "\\b[0-9]+w\\b"
+        },
+        {
+          "name": "constant.numeric.nat.weft",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "turbofish": {
+      "comment": "`head::<n = 3>(v)`: implicits given by name.",
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(::)",
+      "captures": {
+        "1": { "name": "entity.name.function.weft" },
+        "2": { "name": "punctuation.separator.turbofish.weft" }
+      }
+    },
+    "operator": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.weft",
+          "match": "->|=>"
+        },
+        {
+          "name": "keyword.operator.pipe.weft",
+          "match": "\\|>"
+        },
+        {
+          "name": "keyword.operator.rest.weft",
+          "match": "\\.\\."
+        },
+        {
+          "comment": "W32 operators carry their mode: `<=u`, `>>s`, `+%`. A mode letter counts only when no name character follows it, as in the lexer, so `a -sum` is `a - sum`.",
+          "name": "keyword.operator.word.weft",
+          "match": "(?:<=|>=|>>|[<>+\\-*/%])[us](?![A-Za-z0-9_])|[+\\-*]%"
+        },
+        {
+          "name": "keyword.operator.logical.weft",
+          "match": "\\|\\||&&|!(?!=)"
+        },
+        {
+          "name": "keyword.operator.comparison.weft",
+          "match": "==|!=|<=|>=|<<|>>|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.weft",
+          "match": "[+\\-*/%&^|]"
+        },
+        {
+          "name": "keyword.operator.assignment.weft",
+          "match": "="
+        },
+        {
+          "name": "punctuation.separator.weft",
+          "match": "[,;:]"
+        }
+      ]
+    },
+    "type": {
+      "patterns": [
+        {
+          "name": "support.type.builtin.weft",
+          "match": "\\b(?:Nat|W32|Bool|String|Array|Stream|Lines|Vec)\\b"
+        },
+        {
+          "comment": "A capitalised name is a type or a constructor, as in Rust.",
+          "name": "entity.name.type.weft",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "call": {
+      "patterns": [
+        {
+          "comment": "Built-in functions (lang::KEYWORDS): reserved, so a program can't define them.",
+          "match": "\\b(sort|top|len|get|set|push|pop|cat|array|link|end|print|println|read|readln|min|max|w32|natu|foldl|foldr)\\s*(?=\\()",
+          "captures": {
+            "1": { "name": "support.function.builtin.weft" }
+          }
+        },
+        {
+          "match": "\\b([a-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": { "name": "entity.name.function.call.weft" }
+          }
+        }
+      ]
+    },
+    "name": {
+      "name": "variable.other.weft",
+      "match": "\\b[a-z_][A-Za-z0-9_]*\\b"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+[package]
+name = "compiler"
+version = "0.0.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+lang = { path = "../lang" }
+net = { path = "../net" }
+sortnet = { path = "../sortnet" }
+
+[dev-dependencies]
+desugar = { path = "../desugar" }
+elaborator = { path = "../elaborator" }
+sexp = { path = "../sexp" }
+surface = { path = "../surface" }
+runtime = { path = "../runtime" }

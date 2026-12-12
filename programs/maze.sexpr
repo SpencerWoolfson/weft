@@ -1,0 +1,45 @@
+; G15: shortest path on a 4×4 grid (cells 0..15). Walls are a W32 bitset (bit i = blocked).
+; Moves: ±1 (E/W, same row) and ±4 (S/N). Visited is a W32 bitset. No List board.
+; Question: does grid path search fit the cheap bitmask shape (without re-asking List tax)?
+; Note: nest `if`s — do not put `(- pos 1)` under `and`, or both arms reduce before the test.
+
+(def (bit-is-set (bits W32) (i Nat)) Bool
+  (!= (& bits (<< 1w (w32 i))) 0w))
+
+(def (bit-set (bits W32) (i Nat)) W32
+  (| bits (<< 1w (w32 i))))
+
+(def (free (walls W32) (visited W32) (pos Nat)) Bool
+  (and (not (bit-is-set walls pos)) (not (bit-is-set visited pos))))
+
+; Cells 5 and 10 blocked. Start 0, goal 15. Shortest path length is 6.
+
+(def (dfs (pos Nat) (goal Nat) (visited W32) (walls W32) (dist Nat) (best Nat)) Nat
+  (if (== pos goal) dist
+      (if (>= dist best) best
+          (let (v (bit-set visited pos))
+            (let (b (if (< (% pos 4) 3)
+                        (if (free walls v (+ pos 1))
+                            (dfs (+ pos 1) goal v walls (+ dist 1) best)
+                            best)
+                        best))
+              (let (b (if (> (% pos 4) 0)
+                          (if (free walls v (- pos 1))
+                              (dfs (- pos 1) goal v walls (+ dist 1) b)
+                              b)
+                          b))
+                (let (b (if (< pos 12)
+                            (if (free walls v (+ pos 4))
+                                (dfs (+ pos 4) goal v walls (+ dist 1) b)
+                                b)
+                            b))
+                  (if (>= pos 4)
+                      (if (free walls v (- pos 4))
+                          (dfs (- pos 4) goal v walls (+ dist 1) b)
+                          b)
+                      b))))))))
+
+(def (shortest) Nat
+  (dfs 0 15 0w (| (<< 1w 5w) (<< 1w 10w)) 0 99))
+
+(def (main) Nat (shortest))

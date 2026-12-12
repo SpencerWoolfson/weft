@@ -1,0 +1,8 @@
+date,machine,program,system,mode,threads,n,answer,wall_s,interactions,ips_or_mips,wpi,peak_rss_bytes,repo_commit,tool_commit,notes
+2026-11-15,m3,fib,ours,release-bin,1,10,55,0.003082666,794,29.4 M,1.555,,8fb307c,,phase0; process wall includes startup
+2026-11-15,m3,fib,hvm2,run-c,1,10,55,0.004146209,2217,2.05,,,8fb307c,hvm 2.0.22,phase0; ITRS not comparable to ours; HVM2 leaves LINK uncounted
+2026-11-15,m3,fib,hvm2,run,1,10,55,0.003084500,2217,55.37,,,8fb307c,hvm 2.0.22,phase0; ITRS not comparable to ours; HVM2 leaves LINK uncounted
+2026-11-15,m3,fib,bend2,native-bin,1,10,55,0.002557625,,,,,8fb307c,bend 2.0.40,phase0; compile time excluded; Bend 2 has no ITRS
+2026-11-15,m3,fib,hvm2,run-c,1,20,6765,0.005219375,274621,130.09,,,8fb307c,hvm 2.0.22,phase0; ITRS not comparable to ours; HVM2 leaves LINK uncounted
+2026-11-15,m3,fib,bend2,native-bin,1,20,6765,0.002569500,,,,,8fb307c,bend 2.0.40,phase0; compile time excluded; Bend 2 has no ITRS
+2026-11-15,m3,fib,ours,release-bin,1,20,6765,0.005717250,98507,34.6 M,1.556,,8fb307c,,phase0; process wall includes startup

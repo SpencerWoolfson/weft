@@ -1,0 +1,31 @@
+; N-queens (list): count placements with none attacking. `placed` is columns of filled rows
+; (nearest row first). Companion to `nqueens.sexpr` (bitmask); same answers for n ≤ 32.
+
+(data List
+  (Nil)
+  (Cons W32 List))
+
+(def (abs (x W32)) W32 (maxs x (-s 0w x)))
+
+(def (safe (c W32) (placed List) (d W32)) Bool
+  (match placed
+    ((Nil) true)
+    ((Cons q rest)
+      (if (or (== q c) (== (abs (-s q c)) d))
+          false
+          (safe c rest (+u d 1w))))))
+
+(def (place (n W32) (left Nat) (placed List)) Nat
+  (match left
+    (0 1)
+    (k (try n (- left 1) placed 0w))))
+
+(def (try (n W32) (left Nat) (ω placed List) (c W32)) Nat
+  (if (<u c n)
+      (+ (if (safe c placed 1w) (place n left (Cons c placed)) 0)
+         (try n left placed (+u c 1w)))
+      0))
+
+(def (queens (n Nat)) Nat (place (w32 n) n Nil))
+
+(def (main) Nat (queens 6))

@@ -1,0 +1,78 @@
+// G13 Shidoku (4×4 Sudoku): row / col / box digit masks as three W32 words (four 4-bit
+// nibbles each); `filled` is a 16-bit cell-occupancy mask. Backtrack counts solutions — no `List`
+// board. Puzzle givens at squares 0, 6, 11, 13 (unique solution). Not in Criterion / `emit_corpus`.
+// Bit / nibble helpers: see `programs/bitkit.sexpr` (`digit-bit`, `nibble-at`, `nibble-set`, …).
+// 9×9 needs multi-word masks (see bitkit header + `runtime-notes.md` §8); not this three-pack layout.
+
+fn digit_bit(d: Nat) -> W32 {
+    1w << w32(d - 1)
+}
+
+fn sqbit(sq: Nat) -> W32 {
+    1w << w32(sq)
+}
+
+fn nibble_at(pack: W32, i: Nat) -> W32 {
+    pack >>u w32(i) *u 4w & 15w
+}
+
+fn nibble_set(pack: W32, i: Nat, bits: W32) -> W32 {
+    pack | bits << w32(i) *u 4w
+}
+
+fn row_of(sq: Nat) -> Nat {
+    sq / 4
+}
+
+fn col_of(sq: Nat) -> Nat {
+    sq % 4
+}
+
+fn box_of(sq: Nat) -> Nat {
+    let r = row_of(sq);
+    let c = col_of(sq);
+    r / 2 * 2 + c / 2
+}
+
+fn used(rows: W32, cols: W32, boxes: W32, r: Nat, c: Nat, b: Nat) -> W32 {
+    nibble_at(rows, r) | nibble_at(cols, c) | nibble_at(boxes, b)
+}
+
+fn ok(rows: W32, cols: W32, boxes: W32, r: Nat, c: Nat, b: Nat, d: Nat) -> Bool {
+    used(rows, cols, boxes, r, c, b) & digit_bit(d) == 0w
+}
+
+fn solve_from(sq: Nat, rows: W32, cols: W32, boxes: W32, filled: W32) -> Nat {
+    if sq == 16 {
+        1
+    } else if filled & sqbit(sq) != 0w {
+        solve_from(sq + 1, rows, cols, boxes, filled)
+    } else {
+        try_digit(sq, 1, rows, cols, boxes, filled)
+    }
+}
+
+fn try_digit(sq: Nat, d: Nat, rows: W32, cols: W32, boxes: W32, filled: W32) -> Nat {
+    if d <= 4 {
+        let r = row_of(sq);
+        let c = col_of(sq);
+        let b = box_of(sq);
+        let bit = digit_bit(d);
+        (if ok(rows, cols, boxes, r, c, b, d) {
+            let nr = nibble_set(rows, r, bit);
+            let nc = nibble_set(cols, c, bit);
+            let nb = nibble_set(boxes, b, bit);
+            let f = filled | sqbit(sq);
+            solve_from(sq + 1, nr, nc, nb, f)
+        } else {
+            0
+        }) + try_digit(sq, d + 1, rows, cols, boxes, filled)
+    } else {
+        0
+    }
+}
+
+// Givens at sq 0→1, 6→2, 11→4, 13→3 (unique solution)
+fn main() -> Nat {
+    solve_from(0, 18465w, 33345w, 33825w, 10305w)
+}

@@ -1,0 +1,56 @@
+// C42 String RLE: run-length encode / decode round-trip on Unicode scalars.
+//
+// Encode: `Array` of alternating (scalar, run-length) `Nat` pairs via `get`/`len` on `String`.
+// Decode: `repeat-push` rebuilds with `push` (no `Nat`→char literal except scalar codes).
+// CI: short ASCII plus one non-ASCII scalar run (`"ééa"`).
+// String `==` (gap-closing C2) lets tests assert round-trip in-language.
+
+fn repeat_push(s: String, ch: Nat, n: Nat) -> String {
+    if n == 0 { s } else { repeat_push(push(s, ch), ch, n - 1) }
+}
+
+fn decode_pairs(shared a: Array, i: Nat, n: Nat, out: String) -> String {
+    if i == n {
+        out
+    } else {
+        let ch = get(a, i);
+        let run = get(a, i + 1);
+        decode_pairs(a, i + 2, n, repeat_push(out, ch, run))
+    }
+}
+
+fn decode(shared a: Array) -> String {
+    decode_pairs(a, 0, len(a), "")
+}
+
+fn encode_at(shared s: String, i: Nat, n: Nat, prev: Nat, run: Nat, acc: Array) -> Array {
+    if i == n {
+        if run == 0 { acc } else { push(push(acc, prev), run) }
+    } else {
+        let ch = get(s, i);
+        if run == 0 {
+            encode_at(s, i + 1, n, ch, 1, acc)
+        } else if ch == prev {
+            encode_at(s, i + 1, n, prev, run + 1, acc)
+        } else {
+            encode_at(s, i + 1, n, ch, 1, push(push(acc, prev), run))
+        }
+    }
+}
+
+fn encode(shared s: String) -> Array {
+    encode_at(s, 0, len(s), 0, 0, array(0, 0))
+}
+
+fn round_trip(s: String) -> String {
+    decode(encode(s))
+}
+
+// In-language oracle: round-trip equals the input (C2).
+fn round_trip_ok(shared s: String) -> Bool {
+    round_trip(s) == s
+}
+
+fn main() -> Bool {
+    round_trip_ok("aaabbc")
+}

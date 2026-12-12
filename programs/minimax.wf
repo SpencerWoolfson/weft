@@ -1,0 +1,37 @@
+// Full minimax on a Tree of Nat leaves.
+// Leaf value is the Nat itself; Node takes max (max player) or min (min player) of children.
+// build(depth, pos) grows the same complete binary tree the old depth+pos encoding used.
+
+enum Tree {
+    Leaf(Nat),
+    Node(Tree, Tree),
+}
+
+fn build(depth: Nat, pos: Nat) -> Tree {
+    match depth {
+        0 => Leaf(pos),
+        d => {
+            let d1 = depth - 1;
+            let p2 = pos * 2;
+            Node(build(d1, p2), build(d1, p2 + 1))
+        },
+    }
+}
+
+fn mmMax(t: Tree) -> Nat {
+    match t {
+        Leaf(v) => v,
+        Node(l, r) => max(mmMin(l), mmMin(r)),
+    }
+}
+
+fn mmMin(t: Tree) -> Nat {
+    match t {
+        Leaf(v) => v,
+        Node(l, r) => min(mmMax(l), mmMax(r)),
+    }
+}
+
+fn main() -> Nat {
+    mmMax(build(4, 1))
+}

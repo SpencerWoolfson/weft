@@ -1,0 +1,13 @@
+[package]
+name = "desugar"
+version = "0.0.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+sexp = { path = "../sexp" }
+sortnet = { path = "../sortnet" }
+sugar = { path = "../sugar" }
+surface = { path = "../surface" }

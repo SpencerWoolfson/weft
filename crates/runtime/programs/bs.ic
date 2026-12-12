@@ -1,0 +1,24 @@
+// Bitonic / size-optimal sort of 4 U32s. Replaces the unfinished old-SWI sketch.
+// Five compare-exchanges; each is (.MN, .MX). Change the four inputs to try other lists.
+
+@main [out] =
+  @sort4 ~ (((#3u #1u) (#0u #2u)) out)
+
+// One comparator: (a b) → (min max)
+@cmp = (({a1 a2} {b1 b2}) (lo hi))
+  a1 ~ $(.MN b1 lo)
+  a2 ~ $(.MX b2 hi)
+
+// Size-optimal 5-comparator network for 4 channels.
+@sort4 = (((a b) (c d)) out)
+  ((a b) p) ~ @cmp
+  ((c d) q) ~ @cmp
+  p ~ (a1 b1)
+  q ~ (c1 d1)
+  ((a1 c1) r) ~ @cmp
+  ((b1 d1) s) ~ @cmp
+  r ~ (a2 c2)
+  s ~ (b2 d2)
+  ((b2 c2) t) ~ @cmp
+  t ~ (b3 c3)
+  out ~ ((a2 b3) (c3 d2))

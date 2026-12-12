@@ -1,0 +1,147 @@
+// G8 tic-tac-toe: board as X and O W32 bitmasks (bits 0–8, row-major). Scores from X’s view:
+// 2 = X wins, 1 = draw, 0 = O wins. Perfect play from empty is 1 (draw).
+// Bit helpers: see `programs/bitkit.sexpr` (`sqbit` / `bit-at`, `low-mask`, `free-in-domain`, …).
+
+fn sqbit(i: Nat) -> W32 {
+    1w << w32(i)
+}
+
+fn empty(x: W32, o: W32) -> W32 {
+    511w & (511w ^ (x | o))
+}
+
+fn won(b: W32, line: W32) -> Bool {
+    b & line == line
+}
+
+fn wins(b: W32) -> Bool {
+    won(b, 7w) || (won(b, 56w) || (won(b, 448w) || (won(b, 73w) || (won(b, 146w) || (won(b, 292w) || (won(b, 273w) || won(b, 84w)))))))
+}
+
+fn mmMax(x: W32, o: W32) -> Nat {
+    if wins(x) {
+        2
+    } else if wins(o) {
+        0
+    } else {
+        let e = empty(x, o);
+        if e == 0w { 1 } else { tryMax(x, o, e, 0, 0) }
+    }
+}
+
+fn mmMin(x: W32, o: W32) -> Nat {
+    if wins(x) {
+        2
+    } else if wins(o) {
+        0
+    } else {
+        let e = empty(x, o);
+        if e == 0w { 1 } else { tryMin(x, o, e, 0, 2) }
+    }
+}
+
+fn tryMax(x: W32, o: W32, e: W32, sq: Nat, best: Nat) -> Nat {
+    if sq < 10 {
+        let b = sqbit(sq);
+        if e & b == b {
+            let x2 = x | b;
+            if wins(x2) {
+                2
+            } else {
+                let v = mmMin(x2, o);
+                let b1 = max(best, v);
+                tryMax(x, o, e, sq + 1, b1)
+            }
+        } else {
+            tryMax(x, o, e, sq + 1, best)
+        }
+    } else {
+        best
+    }
+}
+
+fn tryMin(x: W32, o: W32, e: W32, sq: Nat, best: Nat) -> Nat {
+    if sq < 10 {
+        let b = sqbit(sq);
+        if e & b == b {
+            let o2 = o | b;
+            if wins(o2) {
+                0
+            } else {
+                let v = mmMax(x, o2);
+                let b1 = min(best, v);
+                tryMin(x, o, e, sq + 1, b1)
+            }
+        } else {
+            tryMin(x, o, e, sq + 1, best)
+        }
+    } else {
+        best
+    }
+}
+
+fn abMax(x: W32, o: W32, alpha: Nat, beta: Nat) -> Nat {
+    if wins(x) {
+        2
+    } else if wins(o) {
+        0
+    } else {
+        let e = empty(x, o);
+        if e == 0w { 1 } else { tryAbMax(x, o, e, 0, alpha, beta) }
+    }
+}
+
+fn abMin(x: W32, o: W32, alpha: Nat, beta: Nat) -> Nat {
+    if wins(x) {
+        2
+    } else if wins(o) {
+        0
+    } else {
+        let e = empty(x, o);
+        if e == 0w { 1 } else { tryAbMin(x, o, e, 0, alpha, beta) }
+    }
+}
+
+fn tryAbMax(x: W32, o: W32, e: W32, sq: Nat, alpha: Nat, beta: Nat) -> Nat {
+    if sq < 10 {
+        let b = sqbit(sq);
+        if e & b == b {
+            let x2 = x | b;
+            let v = if wins(x2) { 2 } else { abMin(x2, o, alpha, beta) };
+            if v < beta {
+                let a1 = max(alpha, v);
+                tryAbMax(x, o, e, sq + 1, a1, beta)
+            } else {
+                v
+            }
+        } else {
+            tryAbMax(x, o, e, sq + 1, alpha, beta)
+        }
+    } else {
+        alpha
+    }
+}
+
+fn tryAbMin(x: W32, o: W32, e: W32, sq: Nat, alpha: Nat, beta: Nat) -> Nat {
+    if sq < 10 {
+        let b = sqbit(sq);
+        if e & b == b {
+            let o2 = o | b;
+            let v = if wins(o2) { 0 } else { abMax(x, o2, alpha, beta) };
+            if alpha < v {
+                let b1 = min(beta, v);
+                tryAbMin(x, o, e, sq + 1, alpha, b1)
+            } else {
+                v
+            }
+        } else {
+            tryAbMin(x, o, e, sq + 1, alpha, beta)
+        }
+    } else {
+        beta
+    }
+}
+
+fn main() -> Nat {
+    mmMax(0w, 0w)
+}

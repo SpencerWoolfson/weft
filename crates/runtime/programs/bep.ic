@@ -1,0 +1,16 @@
+// Sum of 1, 2^n times, as a doubling recursion. The two recursive calls are independent,
+// so the multithreaded runtime can run them in parallel.
+
+@main [out] =
+  #10u ~ ?[@sum_0 @sum_n](* out)
+
+// sum(0) = 1
+@sum_0 = (* #1u)
+
+// sum(n) = sum(n - 1) + sum(n - 1), for n ≥ 1
+@sum_n = (n (* r))
+  n  ~ $(.SB #1u p)
+  p  ~ {p0 p1}
+  p0 ~ ?[@sum_0 @sum_n](* a)
+  p1 ~ ?[@sum_0 @sum_n](* b)
+  a  ~ $(.AD b r)

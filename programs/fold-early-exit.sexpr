@@ -1,0 +1,28 @@
+; A3 oracle: strict `foldl` always runs the step on every `Cons`; early exit uses
+; `match` + `if` so arms that stop never call the tail (same idea as `alphabeta.sexpr`
+; not calling the second child when beta cuts).
+;
+; Sugar for `(break …)` or short-circuit folds: TBD — use this house pattern for search.
+
+(data List (Nil) (Cons Nat List))
+
+(def (upto (high Nat) (k Nat)) List
+  (if (> k high)
+      Nil
+      (Cons k (upto high (+ k 1)))))
+
+(def (bump (n Nat)) Nat (+ (* n 3) 2))
+
+(def (add-bump (acc Nat) (x Nat)) Nat (+ acc (bump x)))
+
+; Strict baseline: `(foldl add-bump 0 (upto 8 1))` — eight steps on the full list.
+
+; Early: stop once acc > 20 (after third element, acc = 24); tail never runs.
+(def (fold-early (xs List) (acc Nat)) Nat
+  (match xs
+    ((Nil) acc)
+    ((Cons x rest)
+      (let (a (+ acc (bump x)))
+        (if (> a 20) a (fold-early rest a))))))
+
+(def (main) Nat (fold-early (upto 8 1) 0))

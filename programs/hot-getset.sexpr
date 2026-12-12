@@ -1,0 +1,18 @@
+; R7 hot get/set (gap-closing D2): bump every cell of a shared Array for `rounds` passes.
+; One array, many get+set — under MT every worker serializes on the store mutex.
+; Oracle: each cell ends at `rounds`; checksum = n * rounds.
+
+(def (bump-all (ω a Array) (i Nat) (n Nat)) Array
+  (if (== i n) a
+      (bump-all (set a i (+ (get a i) 1)) (+ i 1) n)))
+
+(def (rounds (a Array) (r Nat) (n Nat)) Array
+  (if (== r 0) a
+      (rounds (bump-all a 0 n) (- r 1) n)))
+
+(def (checksum (ω a Array) (i Nat) (n Nat) (acc Nat)) Nat
+  (if (== i n) acc
+      (checksum a (+ i 1) n (+ acc (get a i)))))
+
+; CI size: n=64, r=8 → checksum 512. Release probes use larger mains via tests.
+(def (main) Nat (checksum (rounds (array 64) 8 64) 0 64 0))

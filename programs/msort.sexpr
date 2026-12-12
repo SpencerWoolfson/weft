@@ -1,0 +1,53 @@
+; Merge sort a List of n generated values; check is the sum of (i + 1) * x over the sorted list,
+; mod 1000000007. `+` and `*` are checked, so the sum is kept below 2^32 as it goes.
+
+
+(data List
+  (Nil)
+  (Cons Nat List))
+
+(def (next (x Nat)) Nat (% (+ x 389) 1000))
+
+(def (gen (n Nat) (seed Nat)) List
+  (match n
+    (0 Nil)
+    (k (let (s (next seed))
+         (Cons s (gen (- n 1) s))))))
+
+(def (split (xs List)) (Pair List List)
+  (match xs
+    ((Nil) (pair Nil Nil))
+    ((Cons a rest)
+      (match rest
+        ((Nil) (pair (Cons a Nil) Nil))
+        ((Cons b more)
+          (let ((l r) (split more))
+            (pair (Cons a l) (Cons b r))))))))
+
+(def (merge (xs List) (ys List)) List
+  (match xs
+    ((Nil) ys)
+    ((Cons a as)
+      (match ys
+        ((Nil) (Cons a as))
+        ((Cons b bs)
+          (if (< b a)
+              (Cons b (merge (Cons a as) bs))
+              (Cons a (merge as (Cons b bs)))))))))
+
+(def (msort (xs List)) List
+  (match xs
+    ((Nil) Nil)
+    ((Cons a rest)
+      (match rest
+        ((Nil) (Cons a Nil))
+        ((Cons b more)
+          (let ((l r) (split (Cons a (Cons b more))))
+            (merge (msort l) (msort r))))))))
+
+(def (check (xs List) (i Nat)) Nat
+  (match xs
+    ((Nil) 0)
+    ((Cons a rest) (% (+ (* i a) (check rest (+ i 1))) 1000000007))))
+
+(def (main) Nat (check (msort (gen 1000 7)) 1))

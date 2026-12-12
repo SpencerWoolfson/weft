@@ -1,0 +1,19 @@
+// Tree-recursive Fibonacci on U32. Change #10u to compute a different term.
+// Each call is a dependent REF on a table: it waits for its number, then expands only the branch
+// that number picks, so the recursive calls stay inert until their arguments are known.
+
+@main [out] =
+  #10u ~ ?[@fib_0 @fib_1 @fib_n](* out)
+
+// fib(0) = 0 and fib(1) = 1
+@fib_0 = (* #0u)
+@fib_1 = (* #1u)
+
+// fib(n) = fib(n - 1) + fib(n - 2). The table's last branch is its default: it receives n ≥ 2.
+@fib_n = (n (* r))
+  n  ~ {n0 n1}
+  n0 ~ $(.SB #1u p)
+  n1 ~ $(.SB #2u q)
+  p  ~ ?[@fib_0 @fib_1 @fib_n](* a)
+  q  ~ ?[@fib_0 @fib_1 @fib_n](* b)
+  a  ~ $(.AD b r)

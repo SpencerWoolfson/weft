@@ -1,0 +1,56 @@
+; G13 Shidoku (4×4 Sudoku): row / col / box digit masks as three W32 words (four 4-bit
+; nibbles each); `filled` is a 16-bit cell-occupancy mask. Backtrack counts solutions — no `List`
+; board. Puzzle givens at squares 0, 6, 11, 13 (unique solution). Not in Criterion / `emit_corpus`.
+; Bit / nibble helpers: see `programs/bitkit.sexpr` (`digit-bit`, `nibble-at`, `nibble-set`, …).
+; 9×9 needs multi-word masks (see bitkit header + `runtime-notes.md` §8); not this three-pack layout.
+
+(def (digit-bit (d Nat)) W32 (<< 1w (w32 (- d 1))))
+
+(def (sqbit (sq Nat)) W32 (<< 1w (w32 sq)))
+
+(def (nibble-at (pack W32) (i Nat)) W32
+  (& (>>u pack (*u (w32 i) 4w)) 15w))
+
+(def (nibble-set (pack W32) (i Nat) (bits W32)) W32
+  (| pack (<< bits (*u (w32 i) 4w))))
+
+(def (row-of (sq Nat)) Nat (/ sq 4))
+
+(def (col-of (sq Nat)) Nat (% sq 4))
+
+(def (box-of (sq Nat)) Nat
+  (let (r (row-of sq))
+    (let (c (col-of sq))
+      (+ (* (/ r 2) 2) (/ c 2)))))
+
+(def (used (rows W32) (cols W32) (boxes W32) (r Nat) (c Nat) (b Nat)) W32
+  (| (| (nibble-at rows r) (nibble-at cols c)) (nibble-at boxes b)))
+
+(def (ok (rows W32) (cols W32) (boxes W32) (r Nat) (c Nat) (b Nat) (d Nat)) Bool
+  (== (& (used rows cols boxes r c b) (digit-bit d)) 0w))
+
+(def (solve-from (sq Nat) (rows W32) (cols W32) (boxes W32) (filled W32)) Nat
+  (if (== sq 16)
+      1
+      (if (!= (& filled (sqbit sq)) 0w)
+          (solve-from (+ sq 1) rows cols boxes filled)
+          (try-digit sq 1 rows cols boxes filled))))
+
+(def (try-digit (sq Nat) (d Nat) (rows W32) (cols W32) (boxes W32) (filled W32)) Nat
+  (if (<= d 4)
+      (let (r (row-of sq))
+        (let (c (col-of sq))
+          (let (b (box-of sq))
+            (let (bit (digit-bit d))
+              (+ (if (ok rows cols boxes r c b d)
+                     (let (nr (nibble-set rows r bit))
+                       (let (nc (nibble-set cols c bit))
+                         (let (nb (nibble-set boxes b bit))
+                           (let (f (| filled (sqbit sq)))
+                             (solve-from (+ sq 1) nr nc nb f)))))
+                     0)
+                 (try-digit sq (+ d 1) rows cols boxes filled))))))
+      0))
+
+; Givens at sq 0→1, 6→2, 11→4, 13→3 (unique solution)
+(def (main) Nat (solve-from 0 18465w 33345w 33825w 10305w))

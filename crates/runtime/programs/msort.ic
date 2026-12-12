@@ -1,0 +1,82 @@
+@next [a b] =
+  a ~ $(.CA #389u c)
+  c ~ $(.MD #1000u b)
+
+@gen [a b c] =
+  a ~ ?[@gen.0 @gen.n](b c)
+
+@gen.0 = (* #0u)
+
+@gen.n = (a (b <1 c d>))
+  @next ~ (b e)
+  e     ~ {1 f c}
+  a     ~ $(.SB #1u g)
+  g     ~ ?[@gen.0 @gen.n](f d)
+
+@split [a b] =
+  a ~ ?=[@split.m1.0 @split.m1.1](* b)
+
+@split.m2.0 = (a (<1 a #0u> #0u))
+
+@split.m2.1 = ((a b) (c (<1 c d> <1 a e>)))
+  @split ~ (b f)
+  f      ~ (d e)
+
+@split.m1.0 = (* (#0u #0u))
+
+@split.m1.1 = ((a b) c)
+  b ~ ?=[@split.m2.0 @split.m2.1](a c)
+
+@merge [a b c] =
+  a ~ ?=[@merge.m1.0 @merge.m1.1](b c)
+
+@merge.m3.0 = ((a (b (c d))) <1 a e>)
+  @merge ~ (b (<1 c d> e))
+
+@merge.m3.1 = ((a (b (c d))) <1 c e>)
+  @merge ~ (<1 a b> (d e))
+
+@merge.m2.0 = ((a b) <1 a b>)
+
+@merge.m2.1 = (({2 a b} c) (({3 d e} f) g))
+  b ~ $(.LT e h)
+  h ~ ?=[@merge.m3.0 @merge.m3.1]((d (f (a c))) g)
+
+@merge.m1.0 = (a a)
+
+@merge.m1.1 = ((a b) (c d))
+  c ~ ?=[@merge.m2.0 @merge.m2.1]((a b) d)
+
+@msort [a b] =
+  a ~ ?=[@msort.m1.0 @msort.m1.1](* b)
+
+@msort.m2.0 = (a <1 a #0u>)
+
+@msort.m2.1 = ((a b) (c d))
+  @split ~ (<1 c <1 a b>> e)
+  e      ~ (f g)
+  @msort ~ (f h)
+  @msort ~ (g i)
+  @merge ~ (h (i d))
+
+@msort.m1.0 = (* #0u)
+
+@msort.m1.1 = ((a b) c)
+  b ~ ?=[@msort.m2.0 @msort.m2.1](a c)
+
+@check [a b c] =
+  a ~ ?=[@check.m1.0 @check.m1.1](b c)
+
+@check.m1.0 = (* #0u)
+
+@check.m1.1 = ((a b) ({4 c d} e))
+  d      ~ $(.CM a f)
+  c      ~ $(.CA #1u g)
+  @check ~ (b (g h))
+  f      ~ $(.CA h i)
+  i      ~ $(.MD #1000000007u e)
+
+@main [a] =
+  #1000u ~ ?[@gen.0 @gen.n](#7u b)
+  @msort ~ (b c)
+  @check ~ (c (#1u a))

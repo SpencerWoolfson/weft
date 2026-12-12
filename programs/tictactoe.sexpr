@@ -1,0 +1,94 @@
+; G8 tic-tac-toe: board as X and O W32 bitmasks (bits 0–8, row-major). Scores from X’s view:
+; 2 = X wins, 1 = draw, 0 = O wins. Perfect play from empty is 1 (draw).
+; Bit helpers: see `programs/bitkit.sexpr` (`sqbit` / `bit-at`, `low-mask`, `free-in-domain`, …).
+
+(def (sqbit (i Nat)) W32 (<< 1w (w32 i)))
+
+(def (empty (x W32) (o W32)) W32 (& 511w (^ 511w (| x o))))
+
+(def (won (b W32) (line W32)) Bool (== (& b line) line))
+
+(def (wins (b W32)) Bool
+  (or (won b 7w)
+      (or (won b 56w)
+          (or (won b 448w)
+              (or (won b 73w)
+                  (or (won b 146w)
+                      (or (won b 292w)
+                          (or (won b 273w) (won b 84w)))))))))
+
+(def (mmMax (x W32) (o W32)) Nat
+  (if (wins x) 2
+      (if (wins o) 0
+          (let (e (empty x o))
+            (if (== e 0w) 1 (tryMax x o e 0 0))))))
+
+(def (mmMin (x W32) (o W32)) Nat
+  (if (wins x) 2
+      (if (wins o) 0
+          (let (e (empty x o))
+            (if (== e 0w) 1 (tryMin x o e 0 2))))))
+
+(def (tryMax (x W32) (o W32) (e W32) (sq Nat) (best Nat)) Nat
+  (if (< sq 10)
+      (let (b (sqbit sq))
+        (if (== (& e b) b)
+            (let (x2 (| x b))
+              (if (wins x2) 2
+                  (let (v (mmMin x2 o))
+                    (let (b1 (max best v))
+                      (tryMax x o e (+ sq 1) b1)))))
+            (tryMax x o e (+ sq 1) best)))
+      best))
+
+(def (tryMin (x W32) (o W32) (e W32) (sq Nat) (best Nat)) Nat
+  (if (< sq 10)
+      (let (b (sqbit sq))
+        (if (== (& e b) b)
+            (let (o2 (| o b))
+              (if (wins o2) 0
+                  (let (v (mmMax x o2))
+                    (let (b1 (min best v))
+                      (tryMin x o e (+ sq 1) b1)))))
+            (tryMin x o e (+ sq 1) best)))
+      best))
+
+(def (abMax (x W32) (o W32) (alpha Nat) (beta Nat)) Nat
+  (if (wins x) 2
+      (if (wins o) 0
+          (let (e (empty x o))
+            (if (== e 0w) 1 (tryAbMax x o e 0 alpha beta))))))
+
+(def (abMin (x W32) (o W32) (alpha Nat) (beta Nat)) Nat
+  (if (wins x) 2
+      (if (wins o) 0
+          (let (e (empty x o))
+            (if (== e 0w) 1 (tryAbMin x o e 0 alpha beta))))))
+
+(def (tryAbMax (x W32) (o W32) (e W32) (sq Nat) (alpha Nat) (beta Nat)) Nat
+  (if (< sq 10)
+      (let (b (sqbit sq))
+        (if (== (& e b) b)
+            (let (x2 (| x b))
+              (let (v (if (wins x2) 2 (abMin x2 o alpha beta)))
+                (if (< v beta)
+                    (let (a1 (max alpha v))
+                      (tryAbMax x o e (+ sq 1) a1 beta))
+                    v)))
+            (tryAbMax x o e (+ sq 1) alpha beta)))
+      alpha))
+
+(def (tryAbMin (x W32) (o W32) (e W32) (sq Nat) (alpha Nat) (beta Nat)) Nat
+  (if (< sq 10)
+      (let (b (sqbit sq))
+        (if (== (& e b) b)
+            (let (o2 (| o b))
+              (let (v (if (wins o2) 0 (abMax x o2 alpha beta)))
+                (if (< alpha v)
+                    (let (b1 (min beta v))
+                      (tryAbMin x o e (+ sq 1) alpha b1))
+                    v)))
+            (tryAbMin x o e (+ sq 1) alpha beta)))
+      beta))
+
+(def (main) Nat (mmMax 0w 0w))
